@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] - ANDtr</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/litera/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" />
 </head>
 <body>
@@ -13,9 +14,9 @@
     <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
         <div class="container">
 
-          
-            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                <img src="~/images/logo.png" alt="ANDtr" class="brand-logo"/> ANDtr Portal 
+            @* The logo takes employees back to their viewer, everyone else to the home page *@
+            <a class="navbar-brand" asp-controller="@(User.IsInRole(ANDtr.Models.Roles.Employee) ? "Employee" : "Home")" asp-action="Index">
+                <img src="~/images/logo.png" alt="ANDtr" class="brand-logo"/> ANDtr Portal
             </a>
 
             @* ☰ button, only visible on small screens *@
@@ -27,23 +28,65 @@
 
             @* The links; they collapse into the ☰ menu on small screens *@
             <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
-                    </li>
-                    <li class="nav-item">
-                    </li>
-                </ul>
+                @{
+                    // Highlight the link for the page we're on; the others stay grey
+                    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+                    var action = ViewContext.RouteData.Values["action"]?.ToString();
+                    bool Is(string? a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+                    // action == null means "any page in this controller"
+                    string Active(string c, string? a = null) => Is(controller, c) && (a == null || Is(action, a)) ? "active" : "";
+                }
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @* Logged in: just the user's name, with a menu (like the employee wireframe) *@
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle nav-user" href="#" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                                @User.Identity.Name
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @if (User.IsInRole(ANDtr.Models.Roles.Employee))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Employee" asp-action="Index">Search notices</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                }
+                                <li>
+                                    <form method="post" asp-controller="Login" asp-action="Logout">
+                                        <button type="submit" class="dropdown-item">Log out</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                }
+                else
+                {
+                    <ul class="navbar-nav ms-auto nav-divided">
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Home", "Index")" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Home", "About")" href="#">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Login")" asp-controller="Login" asp-action="Index">Login</a>
+                        </li>
+                    </ul>
+                }
             </div>
 
         </div>
     </nav>
 </header>
 
-<main class="container py-4">
+@* A page can set ViewData["FullWidth"] = true to span edge to edge (no side margins) *@
+<main class="@(ViewData["FullWidth"] is true ? "container-fluid p-0" : "container py-4")">
     @RenderBody()
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

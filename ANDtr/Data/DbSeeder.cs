@@ -22,18 +22,18 @@ public static class DbSeeder
         {
             db.Products.Add(new Product
             {
-                Name      = Clean(row.Cell("A")),   // PRODUCT CODE
-                CodeName  = Clean(row.Cell("B")),   // Product Code Name
-                RegNum    = Clean(row.Cell("C")),   // Regulation Number
-                RecallNum = Clean(row.Cell("D")),   // RECALL_NUMBER
-                TradeName = Clean(row.Cell("F")),   // TRADE_NAME (blank for some rows)
-                RecallClass = Clean(row.Cell("G")), // RECALL_CLASS
-                CenterClass = Clean(row.Cell("H")), // CENTER_CLASS
-                PostedInternetDate = Clean(row.Cell("I")),
-                TerminationDate = Clean(row.Cell("J")),
-                FeiNum = Clean(row.Cell("K")),
-                FirmName = Clean(row.Cell("L")),
-                RecallReason = Clean(row.Cell("M")),
+                Name = Clean(row.Cell("A")),                 // PRODUCT CODE
+                CodeName = Clean(row.Cell("B")),             // Product Code Name
+                RegNum = Clean(row.Cell("C")),               // Regulation Number
+                RecallNum = Clean(row.Cell("D")),            // RECALL_NUMBER (column E, PRODUCT_DESCRIPTION, is not used)
+                TradeName = Clean(row.Cell("F")),            // TRADE_NAME (blank for some rows)
+                RecallClass = Clean(row.Cell("G")),          // RECALL_CLASS
+                CenterClass = Clean(row.Cell("H")),          // CENTER_CLASSIFICATION_DT
+                PostedInternetDate = Clean(row.Cell("I")),   // POSTED_INTERNET_DT
+                TerminationDate = Clean(row.Cell("J")),      // TERMINATION_DT
+                FeiNum = Clean(row.Cell("K")),               // FEI_NUMBER
+                FirmName = Clean(row.Cell("L")),             // FIRM_NAME
+                RecallReason = Clean(row.Cell("M")),         // MANUFACTURER_RECALL_REASON
             });
         }
 

@@ -1,0 +1,31 @@
+@model ANDtr.Models.AuthForm
+@{
+    ViewData["Title"] = "Login";
+    ViewData["FullWidth"] = true;   // panels run from screen edge to screen edge
+}
+
+@* Three panels: empty | login form | empty. On small screens only the middle one shows. *@
+<div class="row g-0 auth-split">
+    <div class="col-md-4 d-none d-md-block"></div>
+
+    <div class="col-md-4 auth-center">
+        <img src="~/images/ANDtr-Tag.png" alt="AND Technology Research" class="auth-tag" />
+        <h2 class="auth-title">Login</h2>
+
+        <form class="auth-form" method="post" asp-controller="Login" asp-action="Index"
+              asp-route-returnUrl="@ViewData["ReturnUrl"]">
+            @* Shows "Invalid username or password." etc. *@
+            <div asp-validation-summary="All" class="auth-errors"></div>
+
+            <input class="form-control" asp-for="Username" placeholder="Email or Username"
+                   aria-label="Email or Username" autocomplete="username" />
+            <input class="form-control" asp-for="Password" placeholder="Password"
+                   aria-label="Password" autocomplete="current-password" />
+            <button class="btn btn-outline-success auth-btn" type="submit">Login</button>
+        </form>
+
+        <a class="auth-link" asp-controller="Login" asp-action="SignUp">Sign Up</a>
+    </div>
+
+    <div class="col-md-4 d-none d-md-block"></div>
+</div>

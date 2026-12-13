@@ -3,3 +3,8 @@ obj/
 /packages/
 riderModule.iml
 /_ReSharper.Caches/
+
+# Local SQLite database - the app creates and fills it on startup (Program.cs)
+ANDtr/andtr.db
+ANDtr/andtr.db-shm
+ANDtr/andtr.db-wal

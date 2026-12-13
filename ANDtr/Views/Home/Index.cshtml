@@ -1,5 +1,28 @@
-@{
+﻿@{
     ViewData["Title"] = "Home";
+    ViewData["FullWidth"] = true;   // panels run from screen edge to screen edge
 }
 
-<h1>Hello from ANDtr</h1>
+<div class="row g-0 index-split">
+    <div class="col-md-4 order-2 order-md-1 index-left">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            @* Logged in (employees never see this page - they're sent to the viewer) *@
+            <p class="index-signed-in">Logged in as <strong>@User.Identity.Name</strong></p>
+            @* TODO: link customers to their "shared with you" page once it exists *@
+            <form method="post" asp-controller="Login" asp-action="Logout" class="index-logout-form">
+                <button type="submit" class="index-btn-signup">Log out</button>
+            </form>
+        }
+        else
+        {
+            <a class="index-btn-login" asp-controller="Login" asp-action="Index">Login</a>
+            <a class="index-btn-signup" asp-controller="Login" asp-action="SignUp">Sign Up</a>
+        }
+    </div>
+
+    <div class="col-md-8 order-1 order-md-2 index-right">
+        <img src="~/images/ANDtr-Tag.png" alt="AND Technology Research" class="index-tag" />
+    </div>
+
+</div>

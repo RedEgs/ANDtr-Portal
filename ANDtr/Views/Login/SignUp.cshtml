@@ -1,0 +1,30 @@
+@model ANDtr.Models.AuthForm
+@{
+    ViewData["Title"] = "Sign Up";
+    ViewData["FullWidth"] = true;   // panels run from screen edge to screen edge
+}
+
+@* Same three-panel layout as the login page *@
+<div class="row g-0 auth-split">
+    <div class="col-md-4 d-none d-md-block"></div>
+
+    <div class="col-md-4 auth-center">
+        <img src="~/images/ANDtr-Tag.png" alt="AND Technology Research" class="auth-tag" />
+        <h2 class="auth-title">Sign Up</h2>
+
+        <form class="auth-form" method="post" asp-controller="Login" asp-action="SignUp">
+            @* Shows "Username is already taken", password rule failures, etc. *@
+            <div asp-validation-summary="All" class="auth-errors"></div>
+
+            <input class="form-control" asp-for="Username" placeholder="Email or Username"
+                   aria-label="Email or Username" autocomplete="username" />
+            <input class="form-control" asp-for="Password" placeholder="Password"
+                   aria-label="Password" autocomplete="new-password" />
+            <button class="btn btn-outline-success auth-btn" type="submit">Sign Up</button>
+        </form>
+
+        <a class="auth-link" asp-controller="Login" asp-action="Index">Already have an account? Login</a>
+    </div>
+
+    <div class="col-md-4 d-none d-md-block"></div>
+</div>

@@ -1,0 +1,154 @@
+@model ANDtr.Models.EmployeeSearchViewModel
+@{
+    ViewData["Title"] = "Search notices";
+    ViewData["FullWidth"] = true;   // panels run from screen edge to screen edge
+}
+
+@* Three columns: filters | search + results | current review.
+   The filters and the search box all belong to one GET form (id="filters"),
+   so changing any of them reloads the page with the new search in the URL. *@
+<div class="row g-0 emp-layout">
+
+    @* ---------- Left: filters ---------- *@
+    <aside class="col-lg-2 emp-col emp-filters">
+        <form id="filters" method="get" asp-controller="Employee" asp-action="Index">
+            <div class="emp-label">Recall Class</div>
+            @foreach (var (value, label) in new[] { ("", "All classes"), ("1", "Class I"), ("2", "Class II"), ("3", "Class III") })
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="recallClass" id="rc-@(value == "" ? "all" : value)"
+                           value="@value" checked="@((Model.RecallClass ?? "") == value)" data-autosubmit />
+                    <label class="form-check-label" for="rc-@(value == "" ? "all" : value)">@label</label>
+                </div>
+            }
+
+            <label class="emp-label" for="productCode">Product Code</label>
+            <input class="form-control form-control-sm" id="productCode" name="productCode" list="productCodes"
+                   value="@Model.ProductCode" placeholder="e.g. BSZ" autocomplete="off" data-autosubmit />
+            <datalist id="productCodes">
+                @foreach (var code in Model.ProductCodes)
+                {
+                    <option value="@code"></option>
+                }
+            </datalist>
+
+            @if (Model.HasFilters)
+            {
+                <a class="emp-clear" asp-controller="Employee" asp-action="Index">Clear filters</a>
+            }
+        </form>
+    </aside>
+
+    @* ---------- Middle: tabs, search box, results ---------- *@
+    <section class="col-lg-7 emp-col emp-main">
+        <ul class="nav emp-tabs">
+            <li class="nav-item"><a class="nav-link active" aria-current="page" asp-action="Index">Search</a></li>
+            @* TODO: build these pages *@
+            <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">My Reviews</a></li>
+            <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Customers</a></li>
+        </ul>
+
+        @* form="filters" makes the box and button part of the form in the left column.
+           The button also matters for Enter: browsers only submit on Enter if the form has a submit button. *@
+        <div class="input-group input-group-sm">
+            <input class="form-control emp-search" type="search" name="q" form="filters"
+                   value="@Model.Query" placeholder="Search notices..." aria-label="Search notices" />
+            <button class="btn btn-outline-secondary" type="submit" form="filters" aria-label="Search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="emp-count">@Model.TotalCount @(Model.TotalCount == 1 ? "notice" : "notices")</div>
+
+        <div class="emp-results">
+            @if (Model.Results.Count == 0)
+            {
+                <p class="text-muted mt-3">No notices match your search. Try fewer words or clear the filters.</p>
+            }
+
+            @foreach (var p in Model.Results)
+            {
+                <a class="notice-card @(Model.Selected?.Id == p.Id ? "selected" : "")"
+                   asp-action="Index" asp-all-route-data="@Model.Route(selected: p.Id)">
+                    <div class="notice-title">@p.DisplayTitle()</div>
+                    <div class="notice-meta">
+                        <span>@p.Name</span>
+                        <span>@p.FirmName</span>
+                        <span>@p.PostedDateText()</span>
+                    </div>
+                    <span class="notice-class class-@p.RecallClass">@p.RecallClassText()</span>
+                </a>
+            }
+        </div>
+
+        @* Page numbers: first, a few around the current page, last *@
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Result pages">
+                <ul class="pagination pagination-sm justify-content-center emp-pager">
+                    <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-all-route-data="@Model.Route(page: Model.Page - 1)" aria-label="Previous">&laquo;</a>
+                    </li>
+                    @for (var i = 1; i <= Model.TotalPages; i++)
+                    {
+                        if (i == 1 || i == Model.TotalPages || Math.Abs(i - Model.Page) <= 2)
+                        {
+                            <li class="page-item @(i == Model.Page ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-all-route-data="@Model.Route(page: i)">@i</a>
+                            </li>
+                        }
+                        else if (i == 2 || i == Model.TotalPages - 1)
+                        {
+                            <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                        }
+                    }
+                    <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-all-route-data="@Model.Route(page: Model.Page + 1)" aria-label="Next">&raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </section>
+
+    @* ---------- Right: the notice you clicked ---------- *@
+    <aside class="col-lg-3 emp-col emp-review">
+        <h5 class="emp-review-title">Current Review</h5>
+
+        @if (Model.Selected == null)
+        {
+            <p class="text-muted small">Select a notice to see its details and comments.</p>
+        }
+        else
+        {
+            var s = Model.Selected;
+            <div class="emp-review-code">@s.Name &middot; @s.CodeName</div>
+            <div class="emp-review-name">@s.DisplayTitle()</div>
+
+            <dl class="emp-details">
+                <dt>Recall number</dt><dd>@s.RecallNum</dd>
+                <dt>Class</dt><dd>@s.RecallClassText()</dd>
+                <dt>Firm</dt><dd>@s.FirmName</dd>
+                <dt>Posted</dt><dd>@s.PostedDateText()</dd>
+                <dt>Reason</dt><dd class="emp-reason">@s.RecallReason</dd>
+            </dl>
+
+            <hr />
+            @* TODO: comments need the RiskReview / ReviewNotice / Comment tables - see the plan *@
+            <div class="emp-label">Comments</div>
+            <p class="text-muted small mb-2">No comments yet.</p>
+            <textarea class="form-control form-control-sm" rows="3" placeholder="Add a comment" disabled></textarea>
+            <button class="btn btn-outline-secondary btn-sm w-100 mt-2" type="button" disabled
+                    title="Comments are saved once reviews are added">Comment</button>
+        }
+    </aside>
+</div>
+
+@section Scripts {
+    <script>
+        // Re-run the search as soon as a filter changes (no need for a Search button)
+        document.querySelectorAll('[data-autosubmit]').forEach(function (el) {
+            el.addEventListener('change', function () { el.form.submit(); });
+        });
+        // Keep the clicked notice in view after the page reloads
+        document.querySelector('.notice-card.selected')?.scrollIntoView({ block: 'nearest' });
+    </script>
+}
