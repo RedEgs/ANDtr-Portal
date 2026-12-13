@@ -1,0 +1,31 @@
+@{
+    var statusCode = ViewData["StatusCode"] as int?;
+    var notFound = statusCode == 404;
+    ViewData["Title"] = notFound ? "Page not found" : "Something went wrong";
+    ViewData["FullWidth"] = true;   // panels run from screen edge to screen edge
+}
+
+@* Same three-panel layout as the login page *@
+<div class="row g-0 auth-split">
+    <div class="col-md-4 d-none d-md-block"></div>
+
+    <div class="col-md-4 auth-center">
+        <img src="~/images/ANDtr-Tag.png" alt="AND Technology Research" class="auth-tag" />
+        <h2 class="auth-title">@ViewData["Title"]</h2>
+
+        <p class="auth-message">
+            @if (notFound)
+            {
+                @:We couldn't find that page. Check the address, or go back to the home page.
+            }
+            else
+            {
+                @:Sorry, the portal hit a problem. Try again in a moment.
+            }
+        </p>
+
+        <a class="auth-link" asp-controller="Home" asp-action="Index">Back to home</a>
+    </div>
+
+    <div class="col-md-4 d-none d-md-block"></div>
+</div>

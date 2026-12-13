@@ -1,35 +1,217 @@
+/* ---------- Navbar logo ---------- */
 .brand-logo {
     height: 1.5em;
     width: auto;
-    transform: scale(1.1) translatex(-1em);           /* draws it 40% bigger... */
-    transform-origin: left center;   /* ...growing out to the right, not in all directions */
-
+    transform: scale(1.1) translatex(-1em);   /* draws it 10% bigger and nudges it left... */
+    transform-origin: left center;            /* ...growing out to the right, not in all directions */
 }
 
-.portal-container {
-    padding-top: 2.5em;
-    display: flex;
-    justify-content: center;
+/* ---------- Home page buttons ---------- */
+.index-btn-login {
+    background-color: #0089ef;
+    border: solid;
+    border-radius: 16px;
+    color: white;
+    padding: 15px;
     text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    cursor: pointer;
+    width: 50%;
 }
 
-.portal-tag {
-    width: auto;
-    height: 15em;
+.index-btn-signup {
+    background-color: #8e8e8e;
+    border: solid;
+    border-radius: 16px;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    cursor: pointer;
+    width: 50%;
+}
+@media (min-width: 992px) {
+    .nav-divided .nav-item + .nav-item {
+        border-left: 1px solid var(--bs-border-color);
+    }
 }
 
-.portal-btn-container {
-    padding-top: 3.5em;
+.index-split {
+    min-height: calc(100vh - 62px);    /* full screen height minus the navbar */
+}
+
+.index-left {
     display: flex;
-    justify-content: center;
     flex-direction: column;
-    text-align: center;
-    max-width: 20%;
-    margin: 0 auto;
-    row-gap: 25px;
+    justify-content: center;           /* buttons centred vertically in the panel */
+    align-items: center;
+    gap: 12px;
+    padding: 2rem 0;
 }
 
-.portal-btn-container  > a {
-    height: 3.5em;
-    
+.index-right {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
 }
+
+.index-tag {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+}
+
+@media (min-width: 768px) {
+    .index-left {
+        border-right: 2px solid var(--bs-border-color);   /* the vertical divider */
+    }
+}
+
+/* ---------- Login / Sign Up: empty | form | empty ---------- */
+.auth-split {
+    min-height: calc(100vh - 62px);    /* full screen height minus the navbar */
+}
+
+.auth-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;               /* everything centred between the two dividers */
+    padding: 1.5rem 1rem 2rem;
+}
+
+.auth-tag {
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+}
+
+.auth-title {
+    margin-top: 0.5rem;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 75%;
+    margin-top: 4rem;                  /* gap between the heading and the fields, like the wireframe */
+}
+
+.auth-form .form-control {
+    border-radius: 10px;
+}
+
+.auth-btn {
+    width: 60%;
+    border-radius: 10px;
+    margin-top: 4px;
+}
+
+.auth-link {
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+}
+
+@media (min-width: 768px) {
+    .auth-center {
+        border-left: 2px solid var(--bs-border-color);    /* the two vertical dividers */
+        border-right: 2px solid var(--bs-border-color);
+    }
+}
+
+/* ---------- Login / Sign Up error messages ---------- */
+.auth-errors {
+    width: 100%;
+    color: var(--bs-danger);
+    font-size: 0.875rem;
+    text-align: center;
+}
+.auth-errors ul { list-style: none; padding: 0; margin: 0; }
+.validation-summary-valid { display: none; }   /* hide the box when there's nothing to say */
+
+.nav-user .bi { font-size: 1.3rem; line-height: 1; vertical-align: -0.2em; margin-right: 4px; }   /* line-height keeps the navbar at 62px */
+
+/* ---------- Employee search: filters | results | current review ---------- */
+@media (min-width: 992px) {
+    .emp-layout { height: calc(100vh - 62px); }        /* fill the screen below the navbar */
+    .emp-col { height: 100%; overflow-y: auto; }        /* each column scrolls on its own */
+    .emp-main { border-left: 2px solid var(--bs-border-color); border-right: 2px solid var(--bs-border-color); }
+}
+
+.emp-col { padding: 1rem; }
+.emp-layout p { font-family: var(--bs-body-font-family); }   /* the theme makes <p> serif; keep this page all sans-serif */
+
+.emp-label {
+    display: block;
+    font-size: 0.95rem;
+    margin: 0.75rem 0 0.35rem;
+}
+.emp-filters .emp-label:first-child { margin-top: 0; }
+.emp-clear { display: inline-block; margin-top: 1rem; font-size: 0.85rem; }
+
+.emp-main { display: flex; flex-direction: column; padding-top: 0.5rem; }
+
+.emp-tabs { border-bottom: 1px solid var(--bs-border-color); margin-bottom: 0.75rem; }
+.emp-tabs .nav-link { padding: 0.4rem 0.75rem; color: var(--bs-secondary-color); }
+.emp-tabs .nav-link.active { color: var(--bs-body-color); border-bottom: 2px solid var(--bs-body-color); }
+.emp-tabs .nav-link.disabled { color: var(--bs-tertiary-color); }
+
+.emp-count { font-size: 0.75rem; color: var(--bs-secondary-color); margin: 0.25rem 0 0.5rem; }
+
+.emp-results { flex: 1; }
+
+.notice-card {
+    position: relative;
+    display: block;
+    padding: 0.6rem 6rem 0.6rem 0.9rem;   /* room on the right for the class badge */
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    color: var(--bs-body-color);
+    text-decoration: none;
+}
+.notice-card:hover { border-color: var(--bs-secondary-color); }
+.notice-card.selected { background: var(--bs-secondary-bg); border-color: var(--bs-secondary-color); }
+
+.notice-title { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.notice-meta { font-size: 0.78rem; color: var(--bs-secondary-color); }
+.notice-meta span + span::before { content: "\2022"; margin: 0 0.5rem; }   /* the • between items */
+
+.notice-class {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.75rem;
+    font-size: 0.7rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 6px;
+}
+.class-1 { background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
+.class-2 { background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+.class-3 { background: var(--bs-secondary-bg); color: var(--bs-secondary-color); }
+
+.emp-pager { margin: 0.75rem 0 0; }
+
+.emp-review-title { margin-bottom: 0.1rem; }
+.emp-review-code { font-size: 0.78rem; color: var(--bs-secondary-color); }
+.emp-review-name { font-size: 1rem; margin: 0.5rem 0; }
+
+.emp-details { font-size: 0.85rem; margin: 0; }
+.emp-details dt { font-weight: normal; color: var(--bs-secondary-color); font-size: 0.75rem; margin-top: 0.5rem; }
+.emp-details dd { margin: 0; }
+
+/* ---------- Home page when logged in / Employees-only page ---------- */
+.index-signed-in { margin: 0; text-align: center; }
+.index-logout-form { width: 100%; display: flex; justify-content: center; }   /* keeps the button at 50% width */
+.auth-message { margin-top: 3rem; text-align: center; font-size: 0.95rem; }
+.auth-message + .auth-form { margin-top: 1rem; }
+.index-signed-in, .auth-message { font-family: var(--bs-body-font-family); }   /* theme makes <p> serif */
+.auth-message + .auth-form .auth-btn { width: auto; padding-left: 1.5rem; padding-right: 1.5rem; }   /* fit the longer label */

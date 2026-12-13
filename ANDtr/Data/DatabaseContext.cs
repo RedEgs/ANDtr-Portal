@@ -1,9 +1,12 @@
 using ANDtr.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace ANDtr.Data;
 
-public class DatabaseContext : DbContext
+// IdentityDbContext<AppUser> = a normal DbContext plus the Identity tables
+// (AspNetUsers, AspNetRoles, AspNetUserRoles, ...)
+public class DatabaseContext : IdentityDbContext<AppUser>
 {
     // The options (which database, connection string) are passed in from Program.cs
     public DatabaseContext(DbContextOptions<DatabaseContext> options) : base(options)
