@@ -1,6 +1,7 @@
-@model RiskReview
+@model ReviewDetailsViewModel
 @{
-    ViewData["Title"] = Model.Title;
+    var review = Model.Review;
+    ViewData["Title"] = review.Title;
 }
 
 <partial name="_EmployeeTabs" model="@("Reviews")" />
@@ -10,29 +11,29 @@
 
 <div class="review-head">
     <div>
-        <h4 class="mb-1">@Model.Title</h4>
+        <h4 class="mb-1">@review.Title</h4>
         <div class="notice-meta">
-            <span>Created @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
-            <span>@Model.Notices.Count @(Model.Notices.Count == 1 ? "notice" : "notices")</span>
+            <span>Created @review.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+            <span>@review.Notices.Count @(review.Notices.Count == 1 ? "notice" : "notices")</span>
         </div>
     </div>
     <div class="review-actions">
-        <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@review.Id">Edit</a>
         @* confirm() so a misclick doesn't lose the review and all its comments *@
-        <form method="post" asp-action="Delete" asp-route-id="@Model.Id"
+        <form method="post" asp-action="Delete" asp-route-id="@review.Id"
               onsubmit="return confirm('Delete this review, its comments and who it is shared with?');">
             <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
         </form>
     </div>
 </div>
 
-@if (!string.IsNullOrEmpty(Model.Description))
+@if (!string.IsNullOrEmpty(review.Description))
 {
-    <p class="review-desc-full">@Model.Description</p>
+    <p class="review-desc-full">@review.Description</p>
 }
 
 <h5 class="mt-4">Notices</h5>
-@if (Model.Notices.Count == 0)
+@if (review.Notices.Count == 0)
 {
     <p class="text-muted">
         No notices yet. Open a notice in the <a asp-controller="Employee" asp-action="Index">Search</a> tab
@@ -40,10 +41,11 @@
     </p>
 }
 
-@foreach (var link in Model.Notices)
+@* One card per notice: its details, then the comment thread, then a box to add a comment *@
+@foreach (var link in review.Notices)
 {
     var p = link.Product!;
-    <div class="notice-card review-notice">
+    <div class="notice-card review-notice" id="notice-@link.Id">
         <a class="notice-link" asp-controller="Employee" asp-action="Index" asp-route-selected="@p.Id">
             <div class="notice-title">@p.DisplayTitle()</div>
         </a>
@@ -54,6 +56,39 @@
         </div>
         <span class="notice-class class-@p.RecallClass">@p.RecallClassText()</span>
         <div class="review-reason">@p.ManufacturerRecallReason</div>
+
+        <div class="comments">
+            @foreach (var c in link.Comments)
+            {
+                var isCustomer = Model.CustomerIds.Contains(c.AuthorId);
+                <div class="comment @(isCustomer ? "comment-customer" : "")">
+                    <div class="comment-meta">
+                        <strong>@(c.Author?.DisplayName ?? c.Author?.UserName)</strong>
+                        @if (isCustomer)
+                        {
+                            <span class="badge text-bg-info">Customer</span>
+                        }
+                        <span>@c.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                        @if (c.AuthorId == Model.CurrentUserId)
+                        {
+                            <form class="d-inline" method="post" asp-action="DeleteComment" asp-route-id="@c.Id"
+                                  onsubmit="return confirm('Delete this comment?');">
+                                <button class="btn btn-link btn-sm text-danger p-0 comment-delete" type="submit">Delete</button>
+                            </form>
+                        }
+                    </div>
+                    <div class="comment-text">@c.Text</div>
+                </div>
+            }
+
+            <form class="comment-form" method="post" asp-action="AddComment">
+                <input type="hidden" name="reviewNoticeId" value="@link.Id" />
+                <textarea class="form-control form-control-sm" name="text" rows="2" required
+                          maxlength="@Comment.MaxLength" placeholder="Add a comment about this notice"
+                          aria-label="Comment on @p.DisplayTitle()"></textarea>
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Comment</button>
+            </form>
+        </div>
 
         <form class="review-remove" method="post" asp-action="RemoveNotice" asp-route-id="@link.Id"
               onsubmit="return confirm('Remove this notice and its comments from the review?');">

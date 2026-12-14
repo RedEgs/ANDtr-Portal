@@ -240,3 +240,16 @@
 .emp-in-reviews { font-size: 0.85rem; padding-left: 1.1rem; margin: 0; }
 .emp-review .alert { font-size: 0.85rem; }
 .review-remove { margin-top: 0.4rem; }
+
+/* ---------- Comments under a notice in a review ---------- */
+.comments { margin-top: 0.75rem; border-top: 1px solid var(--bs-border-color); padding-top: 0.5rem; }
+.comment { font-size: 0.85rem; padding: 0.4rem 0.6rem; margin-bottom: 0.4rem; border-left: 3px solid var(--bs-border-color); }
+.comment-customer { border-left-color: var(--bs-info); background: var(--bs-info-bg-subtle); }
+.comment-meta { font-size: 0.75rem; color: var(--bs-secondary-color); display: flex; gap: 0.5rem; align-items: center; }
+.comment-meta strong { color: var(--bs-body-color); font-weight: 500; }
+.comment-delete { font-size: 0.75rem; }
+.comment-text { white-space: pre-line; }   /* keep the line breaks they typed */
+.comment-form { display: flex; gap: 0.5rem; align-items: flex-end; }
+.comment-form textarea { flex: 1; }
+.review-notice { padding-right: 0.9rem; }   /* only the title needs room for the class badge */
+.review-notice .notice-title { padding-right: 5rem; }

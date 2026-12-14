@@ -42,19 +42,28 @@ public class ReviewController : Controller
         return View(reviews);
     }
 
-    // GET /Review/Details/5  ->  one review with its notices
+    // GET /Review/Details/5  ->  one review with its notices and their comments
     public async Task<IActionResult> Details(int id)
     {
         var review = await _db.RiskReviews.AsNoTracking()
             .Where(r => r.Id == id && r.CreatedById == CurrentUserId)
             .Include(r => r.Notices.OrderByDescending(n => n.AddedAt)).ThenInclude(n => n.Product)
+            .Include(r => r.Notices).ThenInclude(n => n.Comments.OrderBy(c => c.CreatedAt)).ThenInclude(c => c.Author)
+            .AsSplitQuery()   // one query per list instead of one huge joined result
             .FirstOrDefaultAsync();
 
         if (review == null)
         {
             return NotFound();   // doesn't exist, or belongs to another employee - same answer either way
         }
-        return View(review);
+
+        var customers = await _userManager.GetUsersInRoleAsync(Roles.Customer);
+        return View(new ReviewDetailsViewModel
+        {
+            Review = review,
+            CustomerIds = customers.Select(c => c.Id).ToHashSet(),
+            CurrentUserId = CurrentUserId,
+        });
     }
 
     // GET /Review/Create
@@ -203,5 +212,65 @@ public class ReviewController : Controller
 
         TempData["Message"] = "Notice removed from the review.";
         return RedirectToAction(nameof(Details), new { id = link.RiskReviewId });
+    }
+
+    // POST /Review/AddComment  (the comment box under a notice on the review page)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddComment(int reviewNoticeId, string? text)
+    {
+        var link = await _db.ReviewNotices
+            .Include(n => n.RiskReview)
+            .FirstOrDefaultAsync(n => n.Id == reviewNoticeId && n.RiskReview!.CreatedById == CurrentUserId);
+        if (link == null)
+        {
+            return NotFound();
+        }
+
+        text = text?.Trim();
+        if (string.IsNullOrEmpty(text))
+        {
+            TempData["Error"] = "Write something before posting a comment.";
+        }
+        else if (text.Length > Comment.MaxLength)
+        {
+            TempData["Error"] = $"Comments can be up to {Comment.MaxLength} characters.";
+        }
+        else
+        {
+            _db.Comments.Add(new Comment
+            {
+                ReviewNoticeId = reviewNoticeId,
+                AuthorId = CurrentUserId,
+                Text = text,
+                CreatedAt = DateTime.UtcNow,
+            });
+            await _db.SaveChangesAsync();
+        }
+
+        // #notice-12 scrolls the page back to the notice they were commenting on
+        return Redirect(Url.Action(nameof(Details), new { id = link.RiskReviewId }) + $"#notice-{reviewNoticeId}");
+    }
+
+    // POST /Review/DeleteComment/7  (employees can delete their own comments, not customers')
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteComment(int id)
+    {
+        var comment = await _db.Comments
+            .Include(c => c.ReviewNotice!).ThenInclude(n => n.RiskReview)
+            .FirstOrDefaultAsync(c => c.Id == id && c.AuthorId == CurrentUserId
+                                      && c.ReviewNotice!.RiskReview!.CreatedById == CurrentUserId);
+        if (comment == null)
+        {
+            return NotFound();
+        }
+
+        _db.Comments.Remove(comment);
+        await _db.SaveChangesAsync();
+
+        TempData["Message"] = "Comment deleted.";
+        var link = comment.ReviewNotice!;
+        return Redirect(Url.Action(nameof(Details), new { id = link.RiskReviewId }) + $"#notice-{link.Id}");
     }
 }
