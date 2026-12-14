@@ -46,7 +46,7 @@
         @* form="filters" makes the box and button part of the form in the left column.
            The button also matters for Enter: browsers only submit on Enter if the form has a submit button. *@
         <div class="input-group input-group-sm">
-            <input class="form-control emp-search" type="search" name="q" form="filters"
+            <input class="form-control" type="search" name="q" form="filters"
                    value="@Model.Query" placeholder="Search notices..." aria-label="Search notices" />
             <button class="btn btn-outline-secondary" type="submit" form="filters" aria-label="Search">
                 <i class="bi bi-search" aria-hidden="true"></i>
@@ -124,7 +124,7 @@
                 <dt>Class</dt><dd>@s.RecallClassText()</dd>
                 <dt>Firm</dt><dd>@s.FirmName</dd>
                 <dt>Posted</dt><dd>@s.PostedDateText()</dd>
-                <dt>Reason</dt><dd class="emp-reason">@s.ManufacturerRecallReason</dd>
+                <dt>Reason</dt><dd>@s.ManufacturerRecallReason</dd>
                 <dt>Products affected</dt><dd class="emp-long">@s.ProductDescription</dd>
             </dl>
 

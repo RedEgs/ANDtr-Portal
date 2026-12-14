@@ -282,3 +282,8 @@
     .report-notice { break-inside: avoid; }           /* don't split a notice across two pages */
     .comment-customer, [class^="class-"], .notice-class-inline { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Customer: shared review page ---------- */
+.notice-more { font-size: 0.85rem; margin-top: 0.4rem; }
+.notice-more summary { color: var(--bs-link-color); cursor: pointer; }
+.notice-more .report-details { margin-top: 0.4rem; }

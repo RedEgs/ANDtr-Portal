@@ -1,0 +1,63 @@
+@model ReviewDetailsViewModel
+@{
+    var review = Model.Review;
+    ViewData["Title"] = review.Title;
+}
+
+<partial name="_StatusMessage" />
+
+<a class="small" asp-action="Index">&larr; Shared with me</a>
+
+<div class="review-head">
+    <div>
+        <h4 class="mb-1">@review.Title</h4>
+        <div class="notice-meta">
+            <span>Shared by @review.CreatedBy?.ShownName</span>
+            <span>@review.Notices.Count @(review.Notices.Count == 1 ? "notice" : "notices")</span>
+        </div>
+    </div>
+    <div class="review-actions">
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Report" asp-route-id="@review.Id">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Report
+        </a>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(review.Description))
+{
+    <p class="review-desc-full">@review.Description</p>
+}
+
+<h5 class="mt-4">Notices</h5>
+@if (review.Notices.Count == 0)
+{
+    <p class="text-muted">No notices have been added to this review yet.</p>
+}
+
+@* Customers can't use the search page, so each card shows the notice's full details *@
+@foreach (var link in review.Notices)
+{
+    var p = link.Product!;
+    <div class="notice-card review-notice" id="notice-@link.Id">
+        <div class="notice-title">@p.DisplayTitle()</div>
+        <div class="notice-meta">
+            <span>@p.ProductCode</span>
+            <span>@p.FirmName</span>
+            <span>@p.PostedDateText()</span>
+        </div>
+        <span class="notice-class class-@p.RecallClass">@p.RecallClassText()</span>
+        <div class="review-reason">@p.ManufacturerRecallReason</div>
+
+        <details class="notice-more">
+            <summary>Full notice details</summary>
+            <dl class="report-details">
+                <dt>Product code</dt><dd>@p.ProductCode &middot; @p.ProductCodeName</dd>
+                <dt>Recall number</dt><dd>@p.RecallNumber</dd>
+                <dt>Terminated</dt><dd>@(p.TerminationDate == null ? "Open" : ProductDisplay.DateText(p.TerminationDate))</dd>
+                <dt>Products affected</dt><dd class="emp-long">@p.ProductDescription</dd>
+            </dl>
+        </details>
+
+        <partial name="_CommentThread" model="@(new CommentThreadModel(link, Model.CustomerIds, Model.CurrentUserId))" />
+    </div>
+}

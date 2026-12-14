@@ -141,15 +141,12 @@ public class LoginController : Controller
         return View();
     }
 
-    // Employees go to the search page; customers have no page of their own yet
+    // Employees go to the search page, customers to the reviews shared with them
     private async Task<IActionResult> RedirectToHomeFor(AppUser user)
     {
-        if (await _userManager.IsInRoleAsync(user, Roles.Employee))
-        {
-            return RedirectToAction("Index", "Employee");
-        }
-        // TODO: send customers to their "shared with you" page once it exists
-        return RedirectToAction("Index", "Home");
+        return await _userManager.IsInRoleAsync(user, Roles.Employee)
+            ? RedirectToAction("Index", "Employee")
+            : RedirectToAction("Index", "Customer");
     }
 
     // Same idea for someone whose login cookie is already set (uses the roles stored in the cookie)
@@ -157,6 +154,6 @@ public class LoginController : Controller
     {
         return User.IsInRole(Roles.Employee)
             ? RedirectToAction("Index", "Employee")
-            : RedirectToAction("Index", "Home");
+            : RedirectToAction("Index", "Customer");
     }
 }

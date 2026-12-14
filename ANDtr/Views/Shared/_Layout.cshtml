@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -14,8 +14,9 @@
     <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
         <div class="container">
 
-            @* The logo takes employees back to their viewer, everyone else to the home page *@
-            <a class="navbar-brand" asp-controller="@(User.IsInRole(ANDtr.Models.Roles.Employee) ? "Employee" : "Home")" asp-action="Index">
+            @* The logo takes employees to search, customers to their shared reviews, everyone else home *@
+            <a class="navbar-brand" asp-action="Index"
+               asp-controller="@(User.IsInRole(ANDtr.Models.Roles.Employee) ? "Employee" : User.IsInRole(ANDtr.Models.Roles.Customer) ? "Customer" : "Home")">
                 <img src="~/images/logo.png" alt="ANDtr" class="brand-logo"/> ANDtr Portal
             </a>
 
@@ -51,6 +52,11 @@
                                 {
                                     <li><a class="dropdown-item" asp-controller="Employee" asp-action="Index">Search notices</a></li>
                                     <li><a class="dropdown-item" asp-controller="Review" asp-action="Index">My reviews</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                }
+                                @if (User.IsInRole(ANDtr.Models.Roles.Customer))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Customer" asp-action="Index">Shared with me</a></li>
                                     <li><hr class="dropdown-divider" /></li>
                                 }
                                 <li>

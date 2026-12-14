@@ -1,5 +1,10 @@
 @{
-    ViewData["Title"] = "Employees only";
+    // Shown when someone is logged in but their role can't use the page they asked for:
+    // a customer opening an employee page, or an employee opening a customer page.
+    var isEmployee = User.IsInRole(Roles.Employee);
+    var pageFor = isEmployee ? "customers" : "ANDtr employees";
+    var otherRole = isEmployee ? "a customer" : "an employee";
+    ViewData["Title"] = isEmployee ? "Customers only" : "Employees only";
     ViewData["FullWidth"] = true;   // panels run from screen edge to screen edge
     var returnUrl = ViewData["ReturnUrl"] as string;
 }
@@ -10,20 +15,22 @@
 
     <div class="col-md-4 auth-center">
         <img src="~/images/ANDtr-Tag.png" alt="AND Technology Research" class="auth-tag" />
-        <h2 class="auth-title">Employees only</h2>
+        <h2 class="auth-title">@ViewData["Title"]</h2>
 
         <p class="auth-message">
-            You're logged in as <strong>@User.Identity?.Name</strong>, which is a customer account.
-            This page is only for ANDtr employees.
+            You're logged in as <strong>@User.Identity?.Name</strong>, which is @(isEmployee ? "an employee" : "a customer") account.
+            This page is only for @pageFor.
         </p>
 
         @* Log out, then go straight to the login page (and back to the page they wanted after that) *@
         <form class="auth-form" method="post" asp-controller="Login" asp-action="Logout"
               asp-route-returnUrl="@Url.Action("Index", "Login", new { returnUrl })">
-            <button class="btn btn-outline-success auth-btn" type="submit">Log in as an employee</button>
+            <button class="btn btn-outline-success auth-btn" type="submit">Log in as @otherRole</button>
         </form>
 
-        <a class="auth-link" asp-controller="Home" asp-action="Index">Back to home</a>
+        <a class="auth-link" asp-controller="@(isEmployee ? "Employee" : "Customer")" asp-action="Index">
+            Back to @(isEmployee ? "search" : "shared reviews")
+        </a>
     </div>
 
     <div class="col-md-4 d-none d-md-block"></div>

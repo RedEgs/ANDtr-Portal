@@ -36,11 +36,21 @@ On first start the app creates `ANDtr/andtr.db`, applies the migrations and load
 - **Customers**: see every customer account and which of your reviews they can see.
 - **Report**: a printable report of a review (Print / Save as PDF from the browser).
 
+## What customers can do
+
+- **Shared with me**: see every review an employee has shared with them.
+- **Review a shared review**: read its notices (full details included) and ANDtr's comments.
+- **Comment**: add, and delete, their own comments on each notice. Customers never see another
+  customer's comments, because one review can be shared with several companies.
+- **Report**: print or save the shared review as a PDF.
+
+Customers lose access as soon as an employee stops sharing the review.
+
 ## Project layout
 
 | Folder | Contents |
 |---|---|
-| `ANDtr/Controllers` | `Home`, `Login` (sign up / log in / out), `Employee` (search, customers), `Review` (reviews, notices, comments, sharing, report) |
+| `ANDtr/Controllers` | `Home`, `Login` (sign up / log in / out), `Employee` (search, customers), `Review` (reviews, notices, comments, sharing, report), `Customer` (shared reviews, customer comments, report) |
 | `ANDtr/Models` | Entities (`Product`, `RiskReview`, `ReviewNotice`, `Comment`, `ReviewShare`, `AppUser`), forms and view models |
 | `ANDtr/Views` | Razor views, one folder per controller, plus shared partials |
 | `ANDtr/Data` | `DatabaseContext`, the spreadsheet importer (`DbSeeder`) and the roles/employee seeder |
