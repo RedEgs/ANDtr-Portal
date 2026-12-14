@@ -32,6 +32,48 @@
     <p class="review-desc-full">@review.Description</p>
 }
 
+@* Who can see this review. Sharing gives a customer read access plus the ability to comment. *@
+<div class="review-share">
+    <h5>Shared with</h5>
+    @if (Model.SharedWith.Count == 0)
+    {
+        <p class="text-muted small mb-2">Only you can see this review.</p>
+    }
+    else
+    {
+        <ul class="share-list">
+            @foreach (var c in Model.SharedWith)
+            {
+                <li>
+                    <i class="bi bi-person" aria-hidden="true"></i> @c.ShownName
+                    <form class="d-inline" method="post" asp-action="Unshare" asp-route-id="@review.Id"
+                          onsubmit="return confirm('Stop sharing this review with this customer?');">
+                        <input type="hidden" name="customerId" value="@c.Id" />
+                        <button class="btn btn-link btn-sm text-danger p-0 ms-1" type="submit">Stop sharing</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Model.OtherCustomers.Count > 0)
+    {
+        <form class="share-form" method="post" asp-action="Share" asp-route-id="@review.Id">
+            <select class="form-select form-select-sm" name="customerId" aria-label="Customer to share with">
+                @foreach (var c in Model.OtherCustomers)
+                {
+                    <option value="@c.Id">@c.ShownName</option>
+                }
+            </select>
+            <button class="btn btn-outline-success btn-sm" type="submit">Share</button>
+        </form>
+    }
+    else if (Model.SharedWith.Count == 0)
+    {
+        <p class="text-muted small mb-0">No customer accounts yet - customers appear here once they sign up.</p>
+    }
+</div>
+
 <h5 class="mt-4">Notices</h5>
 @if (review.Notices.Count == 0)
 {

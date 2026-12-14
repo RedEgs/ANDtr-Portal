@@ -1,0 +1,43 @@
+@model List<ANDtr.Controllers.CustomerSummary>
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<partial name="_EmployeeTabs" model="@("Customers")" />
+
+<h4 class="mt-2">Customers</h4>
+<p class="text-muted small">
+    Customers create their own accounts with Sign Up. Share a review with them from the review's page.
+</p>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">No customer accounts yet.</p>
+}
+else
+{
+    <table class="table table-sm align-middle customers-table">
+        <thead>
+            <tr><th scope="col">Customer</th><th scope="col">Email</th><th scope="col">Your reviews they can see</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                <tr>
+                    <td>@row.Customer.ShownName</td>
+                    <td>@(row.Customer.Email ?? "-")</td>
+                    <td>
+                        @if (row.SharedReviews.Count == 0)
+                        {
+                            <span class="text-muted">None</span>
+                        }
+                        @foreach (var r in row.SharedReviews)
+                        {
+                            <a class="badge text-bg-light text-decoration-none me-1" asp-controller="Review" asp-action="Details" asp-route-id="@r.Id">@r.Title</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

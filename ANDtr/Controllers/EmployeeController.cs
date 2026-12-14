@@ -96,4 +96,27 @@ public class EmployeeController : Controller
 
         return View(model);
     }
+
+    // GET /Employee/Customers  ->  every customer account, and which of my reviews each one can see
+    public async Task<IActionResult> Customers()
+    {
+        var userId = _userManager.GetUserId(User);
+        var customers = await _userManager.GetUsersInRoleAsync(Roles.Customer);
+
+        // My shares, grouped by customer id
+        var myShares = await _db.ReviewShares.AsNoTracking()
+            .Where(s => s.RiskReview!.CreatedById == userId)
+            .Include(s => s.RiskReview)
+            .ToListAsync();
+        var sharesByCustomer = myShares.ToLookup(s => s.CustomerId);
+
+        var model = customers
+            .OrderBy(c => c.ShownName)
+            .Select(c => new CustomerSummary(c, sharesByCustomer[c.Id].Select(s => s.RiskReview!).OrderBy(r => r.Title).ToList()))
+            .ToList();
+        return View(model);
+    }
 }
+
+// One row of the Customers tab
+public record CustomerSummary(AppUser Customer, List<RiskReview> SharedReviews);

@@ -7,4 +7,7 @@ namespace ANDtr.Models;
 public class AppUser : IdentityUser
 {
     public string? DisplayName { get; set; }
+
+    // What to show on screen: the display name if they have one, otherwise their username
+    public string ShownName => string.IsNullOrWhiteSpace(DisplayName) ? UserName ?? "" : DisplayName;
 }

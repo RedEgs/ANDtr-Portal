@@ -49,6 +49,7 @@ public class ReviewController : Controller
             .Where(r => r.Id == id && r.CreatedById == CurrentUserId)
             .Include(r => r.Notices.OrderByDescending(n => n.AddedAt)).ThenInclude(n => n.Product)
             .Include(r => r.Notices).ThenInclude(n => n.Comments.OrderBy(c => c.CreatedAt)).ThenInclude(c => c.Author)
+            .Include(r => r.Shares).ThenInclude(s => s.Customer)
             .AsSplitQuery()   // one query per list instead of one huge joined result
             .FirstOrDefaultAsync();
 
@@ -58,10 +59,13 @@ public class ReviewController : Controller
         }
 
         var customers = await _userManager.GetUsersInRoleAsync(Roles.Customer);
+        var sharedWith = review.Shares.Select(s => s.Customer!).OrderBy(c => c.ShownName).ToList();
         return View(new ReviewDetailsViewModel
         {
             Review = review,
             CustomerIds = customers.Select(c => c.Id).ToHashSet(),
+            SharedWith = sharedWith,
+            OtherCustomers = customers.Where(c => sharedWith.All(s => s.Id != c.Id)).OrderBy(c => c.ShownName).ToList(),
             CurrentUserId = CurrentUserId,
         });
     }
@@ -272,5 +276,70 @@ public class ReviewController : Controller
         TempData["Message"] = "Comment deleted.";
         var link = comment.ReviewNotice!;
         return Redirect(Url.Action(nameof(Details), new { id = link.RiskReviewId }) + $"#notice-{link.Id}");
+    }
+
+    // POST /Review/Share/5  (the "Share with" box on the review page)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Share(int id, string? customerId)
+    {
+        var review = await FindMyReview(id);
+        if (review == null)
+        {
+            return NotFound();
+        }
+
+        // Only real customer accounts can be shared with (not employees, not made-up ids)
+        var customer = string.IsNullOrEmpty(customerId) ? null : await _userManager.FindByIdAsync(customerId);
+        if (customer == null || !await _userManager.IsInRoleAsync(customer, Roles.Customer))
+        {
+            TempData["Error"] = "Choose a customer to share with.";
+        }
+        else if (await _db.ReviewShares.AnyAsync(s => s.RiskReviewId == id && s.CustomerId == customer.Id))
+        {
+            TempData["Error"] = $"Already shared with {customer.ShownName}.";
+        }
+        else
+        {
+            _db.ReviewShares.Add(new ReviewShare
+            {
+                RiskReviewId = id,
+                CustomerId = customer.Id,
+                SharedAt = DateTime.UtcNow,
+            });
+            try
+            {
+                await _db.SaveChangesAsync();
+                TempData["Message"] = $"Shared with {customer.ShownName}. They can now see this review and comment on it.";
+            }
+            catch (DbUpdateException)
+            {
+                // Unique (review, customer) index - a double submit got past the check above
+                TempData["Error"] = $"Already shared with {customer.ShownName}.";
+            }
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    // POST /Review/Unshare/5  (customer's comments stay, so nothing is lost if it's shared again)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Unshare(int id, string customerId)
+    {
+        var share = await _db.ReviewShares
+            .Include(s => s.Customer)
+            .FirstOrDefaultAsync(s => s.RiskReviewId == id && s.CustomerId == customerId
+                                      && s.RiskReview!.CreatedById == CurrentUserId);
+        if (share == null)
+        {
+            return NotFound();
+        }
+
+        _db.ReviewShares.Remove(share);
+        await _db.SaveChangesAsync();
+
+        TempData["Message"] = $"{share.Customer!.ShownName} can no longer see this review.";
+        return RedirectToAction(nameof(Details), new { id });
     }
 }
