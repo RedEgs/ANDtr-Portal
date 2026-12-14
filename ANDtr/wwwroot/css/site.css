@@ -237,3 +237,6 @@
 .notice-link { color: inherit; text-decoration: none; }
 .notice-link:hover .notice-title { text-decoration: underline; }
 .review-reason { font-size: 0.85rem; margin-top: 0.4rem; }
+.emp-in-reviews { font-size: 0.85rem; padding-left: 1.1rem; margin: 0; }
+.emp-review .alert { font-size: 0.85rem; }
+.review-remove { margin-top: 0.4rem; }

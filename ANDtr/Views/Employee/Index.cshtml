@@ -106,11 +106,12 @@
 
     @* ---------- Right: the notice you clicked ---------- *@
     <aside class="col-lg-3 emp-col emp-review">
-        <h5 class="emp-review-title">Current Review</h5>
+        <h5 class="emp-review-title">Notice details</h5>
+        <partial name="_StatusMessage" />
 
         @if (Model.Selected == null)
         {
-            <p class="text-muted small">Select a notice to see its details and comments.</p>
+            <p class="text-muted small">Select a notice to see its details and add it to a review.</p>
         }
         else
         {
@@ -128,12 +129,46 @@
             </dl>
 
             <hr />
-            @* TODO: comments need the RiskReview / ReviewNotice / Comment tables - see the plan *@
-            <div class="emp-label">Comments</div>
-            <p class="text-muted small mb-2">No comments yet.</p>
-            <textarea class="form-control form-control-sm" rows="3" placeholder="Add a comment" disabled></textarea>
-            <button class="btn btn-outline-secondary btn-sm w-100 mt-2" type="button" disabled
-                    title="Comments are saved once reviews are added">Comment</button>
+            @* Save this notice into one of my reviews (comments are added on the review's page) *@
+            var available = Model.MyReviews.Where(r => !r.ContainsSelected).ToList();
+            var inReviews = Model.MyReviews.Where(r => r.ContainsSelected).ToList();
+
+            <div class="emp-label">Add to review</div>
+            @if (Model.MyReviews.Count == 0)
+            {
+                <p class="text-muted small">
+                    You don't have any reviews yet. <a asp-controller="Review" asp-action="Create">Create one</a> first.
+                </p>
+            }
+            else if (available.Count == 0)
+            {
+                <p class="text-muted small">This notice is already in all of your reviews.</p>
+            }
+            else
+            {
+                <form method="post" asp-controller="Review" asp-action="AddNotice">
+                    <input type="hidden" name="productId" value="@s.Id" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    <select class="form-select form-select-sm" name="reviewId" aria-label="Review to add this notice to">
+                        @foreach (var r in available)
+                        {
+                            <option value="@r.Id">@r.Title</option>
+                        }
+                    </select>
+                    <button class="btn btn-outline-success btn-sm w-100 mt-2" type="submit">Add to review</button>
+                </form>
+            }
+
+            @if (inReviews.Count > 0)
+            {
+                <div class="emp-label">In your reviews</div>
+                <ul class="emp-in-reviews">
+                    @foreach (var r in inReviews)
+                    {
+                        <li><a asp-controller="Review" asp-action="Details" asp-route-id="@r.Id">@r.Title</a></li>
+                    }
+                </ul>
+            }
         }
     </aside>
 </div>

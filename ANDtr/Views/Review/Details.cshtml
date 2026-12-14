@@ -54,5 +54,10 @@
         </div>
         <span class="notice-class class-@p.RecallClass">@p.RecallClassText()</span>
         <div class="review-reason">@p.ManufacturerRecallReason</div>
+
+        <form class="review-remove" method="post" asp-action="RemoveNotice" asp-route-id="@link.Id"
+              onsubmit="return confirm('Remove this notice and its comments from the review?');">
+            <button class="btn btn-link btn-sm text-danger p-0" type="submit">Remove from review</button>
+        </form>
     </div>
 }

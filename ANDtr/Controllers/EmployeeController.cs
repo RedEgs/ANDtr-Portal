@@ -1,6 +1,7 @@
 using ANDtr.Data;
 using ANDtr.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,10 +14,12 @@ public class EmployeeController : Controller
 {
     private const int PageSize = 20;
     private readonly DatabaseContext _db;
+    private readonly UserManager<AppUser> _userManager;
 
-    public EmployeeController(DatabaseContext db)
+    public EmployeeController(DatabaseContext db, UserManager<AppUser> userManager)
     {
         _db = db;
+        _userManager = userManager;
     }
 
     // GET /Employee?q=pump&recallClass=1&productCode=BSZ&page=2&selected=15
@@ -78,6 +81,18 @@ public class EmployeeController : Controller
             Selected = selected == null ? null : _db.Products.AsNoTracking().FirstOrDefault(p => p.Id == selected),
             ProductCodes = _db.Products.Select(p => p.ProductCode).Distinct().OrderBy(c => c).ToList(),
         };
+
+        // For the right-hand panel: which of my reviews could this notice go in, and which already have it
+        if (model.Selected != null)
+        {
+            var userId = _userManager.GetUserId(User);
+            var selectedId = model.Selected.Id;
+            model.MyReviews = _db.RiskReviews.AsNoTracking()
+                .Where(r => r.CreatedById == userId)
+                .OrderByDescending(r => r.CreatedAt)
+                .Select(r => new ReviewOption(r.Id, r.Title, r.Notices.Any(n => n.ProductId == selectedId)))
+                .ToList();
+        }
 
         return View(model);
     }

@@ -141,4 +141,67 @@ public class ReviewController : Controller
         TempData["Message"] = $"Deleted \"{review.Title}\".";
         return RedirectToAction(nameof(Index));
     }
+
+    // POST /Review/AddNotice  (the "Add to review" button next to a notice on the Search tab)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddNotice(int reviewId, int productId, string? returnUrl = null)
+    {
+        var review = await FindMyReview(reviewId);
+        if (review == null || !await _db.Products.AnyAsync(p => p.Id == productId))
+        {
+            return NotFound();
+        }
+
+        if (await _db.ReviewNotices.AnyAsync(n => n.RiskReviewId == reviewId && n.ProductId == productId))
+        {
+            TempData["Error"] = $"That notice is already in \"{review.Title}\".";
+        }
+        else
+        {
+            _db.ReviewNotices.Add(new ReviewNotice
+            {
+                RiskReviewId = reviewId,
+                ProductId = productId,
+                AddedAt = DateTime.UtcNow,
+            });
+            try
+            {
+                await _db.SaveChangesAsync();
+                TempData["Message"] = $"Added to \"{review.Title}\".";
+            }
+            catch (DbUpdateException)
+            {
+                // The unique (review, notice) index caught a double-click that slipped past the check above
+                TempData["Error"] = $"That notice is already in \"{review.Title}\".";
+            }
+        }
+
+        // Back to the search page they came from (keeping their search), or to the review
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return LocalRedirect(returnUrl);
+        }
+        return RedirectToAction(nameof(Details), new { id = reviewId });
+    }
+
+    // POST /Review/RemoveNotice/12  (12 = the ReviewNotice link, not the notice itself; its comments go too)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveNotice(int id)
+    {
+        var link = await _db.ReviewNotices
+            .Include(n => n.RiskReview)
+            .FirstOrDefaultAsync(n => n.Id == id && n.RiskReview!.CreatedById == CurrentUserId);
+        if (link == null)
+        {
+            return NotFound();
+        }
+
+        _db.ReviewNotices.Remove(link);
+        await _db.SaveChangesAsync();
+
+        TempData["Message"] = "Notice removed from the review.";
+        return RedirectToAction(nameof(Details), new { id = link.RiskReviewId });
+    }
 }
