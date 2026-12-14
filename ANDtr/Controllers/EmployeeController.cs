@@ -36,10 +36,11 @@ public class EmployeeController : Controller
                 var pattern = $"%{word}%";
                 query = query.Where(p =>
                     EF.Functions.Like(p.TradeName, pattern) ||
-                    EF.Functions.Like(p.CodeName, pattern) ||
+                    EF.Functions.Like(p.ProductCodeName, pattern) ||
+                    EF.Functions.Like(p.ProductDescription, pattern) ||
                     EF.Functions.Like(p.FirmName, pattern) ||
-                    EF.Functions.Like(p.RecallReason, pattern) ||
-                    EF.Functions.Like(p.RecallNum, pattern));
+                    EF.Functions.Like(p.ManufacturerRecallReason, pattern) ||
+                    EF.Functions.Like(p.RecallNumber, pattern));
             }
         }
 
@@ -50,16 +51,13 @@ public class EmployeeController : Controller
 
         if (!string.IsNullOrEmpty(productCode))
         {
-            query = query.Where(p => p.Name == productCode);   // the PRODUCT CODE column is stored in Name
+            query = query.Where(p => p.ProductCode == productCode);
         }
 
-        // Dates are stored as "MM/DD/YYYY" text, which the database can't sort properly,
-        // so sort newest-first here in C#. Fine for a dataset this size (~600 rows).
-        var matches = query.ToList()
-            .OrderByDescending(p => p.PostedDate() ?? DateTime.MinValue)
-            .ToList();
-
-        var totalPages = Math.Max(1, (int)Math.Ceiling(matches.Count / (double)PageSize));
+        // Count first, then let the database sort (newest first) and fetch only the page we need.
+        // Notices with no posted date go last; Id keeps the order stable between pages.
+        var totalCount = query.Count();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
         page = Math.Clamp(page, 1, totalPages);
 
         var model = new EmployeeSearchViewModel
@@ -67,12 +65,18 @@ public class EmployeeController : Controller
             Query = q,
             RecallClass = recallClass,
             ProductCode = productCode,
-            TotalCount = matches.Count,
+            TotalCount = totalCount,
             Page = page,
             TotalPages = totalPages,
-            Results = matches.Skip((page - 1) * PageSize).Take(PageSize).ToList(),
+            Results = query
+                .OrderBy(p => p.InternetPostedDate == null)
+                .ThenByDescending(p => p.InternetPostedDate)
+                .ThenBy(p => p.Id)
+                .Skip((page - 1) * PageSize)
+                .Take(PageSize)
+                .ToList(),
             Selected = selected == null ? null : _db.Products.AsNoTracking().FirstOrDefault(p => p.Id == selected),
-            ProductCodes = _db.Products.Select(p => p.Name).Distinct().OrderBy(c => c).ToList(),
+            ProductCodes = _db.Products.Select(p => p.ProductCode).Distinct().OrderBy(c => c).ToList(),
         };
 
         return View(model);

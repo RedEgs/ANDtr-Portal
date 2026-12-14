@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace ANDtr.Models;
 
 // Small helpers for showing a notice (Product) on screen.
@@ -9,20 +7,18 @@ public static class ProductDisplay
     // Trade name is the most readable title, but 31 rows don't have one - fall back to the code name
     public static string DisplayTitle(this Product p)
     {
-        return string.IsNullOrWhiteSpace(p.TradeName) ? p.CodeName : p.TradeName;
+        return string.IsNullOrWhiteSpace(p.TradeName) ? p.ProductCodeName : p.TradeName;
     }
 
-    // The spreadsheet stores dates as US-style text: "12/02/2015" = 2 December 2015
-    public static DateTime? PostedDate(this Product p)
+    // "02/12/2015" (DD/MM/YYYY), as on the wireframe. Blank dates show as "No date".
+    public static string DateText(DateTime? date)
     {
-        return DateTime.TryParseExact(p.PostedInternetDate, "MM/dd/yyyy", CultureInfo.InvariantCulture,
-            DateTimeStyles.None, out var date) ? date : null;
+        return date?.ToString("dd/MM/yyyy") ?? "No date";
     }
 
-    // "02/12/2015" (DD/MM/YYYY), as on the wireframe
     public static string PostedDateText(this Product p)
     {
-        return p.PostedDate()?.ToString("dd/MM/yyyy") ?? p.PostedInternetDate;
+        return DateText(p.InternetPostedDate);
     }
 
     // "1" -> "Class I"

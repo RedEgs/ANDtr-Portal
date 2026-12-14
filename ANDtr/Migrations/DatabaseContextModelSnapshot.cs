@@ -15,7 +15,7 @@ namespace ANDtr.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("ANDtr.Models.AppUser", b =>
                 {
@@ -90,15 +90,10 @@ namespace ANDtr.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("CenterClass")
-                        .IsRequired()
+                    b.Property<DateTime?>("ClassificationDate")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("CodeName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("FeiNum")
+                    b.Property<string>("FeiNumber")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -106,11 +101,22 @@ namespace ANDtr.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Name")
+                    b.Property<DateTime?>("InternetPostedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ManufacturerRecallReason")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("PostedInternetDate")
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProductCodeName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProductDescription")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -118,20 +124,15 @@ namespace ANDtr.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("RecallNum")
+                    b.Property<string>("RecallNumber")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("RecallReason")
+                    b.Property<string>("RegulationNumber")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("RegNum")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("TerminationDate")
-                        .IsRequired()
+                    b.Property<DateTime?>("TerminationDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("TradeName")

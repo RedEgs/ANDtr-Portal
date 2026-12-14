@@ -207,6 +207,7 @@
 .emp-details { font-size: 0.85rem; margin: 0; }
 .emp-details dt { font-weight: normal; color: var(--bs-secondary-color); font-size: 0.75rem; margin-top: 0.5rem; }
 .emp-details dd { margin: 0; }
+.emp-long { max-height: 10rem; overflow-y: auto; }   /* some product lists run to thousands of characters */
 
 /* ---------- Home page when logged in / Employees-only page ---------- */
 .index-signed-in { margin: 0; text-align: center; }

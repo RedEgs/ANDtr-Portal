@@ -71,7 +71,7 @@
                    asp-action="Index" asp-all-route-data="@Model.Route(selected: p.Id)">
                     <div class="notice-title">@p.DisplayTitle()</div>
                     <div class="notice-meta">
-                        <span>@p.Name</span>
+                        <span>@p.ProductCode</span>
                         <span>@p.FirmName</span>
                         <span>@p.PostedDateText()</span>
                     </div>
@@ -120,15 +120,16 @@
         else
         {
             var s = Model.Selected;
-            <div class="emp-review-code">@s.Name &middot; @s.CodeName</div>
+            <div class="emp-review-code">@s.ProductCode &middot; @s.ProductCodeName</div>
             <div class="emp-review-name">@s.DisplayTitle()</div>
 
             <dl class="emp-details">
-                <dt>Recall number</dt><dd>@s.RecallNum</dd>
+                <dt>Recall number</dt><dd>@s.RecallNumber</dd>
                 <dt>Class</dt><dd>@s.RecallClassText()</dd>
                 <dt>Firm</dt><dd>@s.FirmName</dd>
                 <dt>Posted</dt><dd>@s.PostedDateText()</dd>
-                <dt>Reason</dt><dd class="emp-reason">@s.RecallReason</dd>
+                <dt>Reason</dt><dd class="emp-reason">@s.ManufacturerRecallReason</dd>
+                <dt>Products affected</dt><dd class="emp-long">@s.ProductDescription</dd>
             </dl>
 
             <hr />
