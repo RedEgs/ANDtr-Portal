@@ -6,7 +6,8 @@
     int CountClass(string c) => notices.Count(p => p.RecallClass == c);
 }
 
-@* Toolbar - hidden when printed (see .no-print in site.css) *@
+@* Toolbar - hidden when printed (see .no-print in site.css).
+   Used by both ReviewController and CustomerController, so "Details" goes back to whichever one drew it. *@
 <div class="no-print report-toolbar">
     <a class="small" asp-action="Details" asp-route-id="@review.Id">&larr; Back to review</a>
     <button class="btn btn-outline-secondary btn-sm" type="button" onclick="window.print()">
@@ -27,7 +28,11 @@
         <dt>Prepared by</dt><dd>@review.CreatedBy?.ShownName</dd>
         <dt>Review created</dt><dd>@review.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</dd>
         <dt>Report generated</dt><dd>@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</dd>
-        <dt>Shared with</dt><dd>@(Model.SharedWith.Count == 0 ? "Not shared" : string.Join(", ", Model.SharedWith.Select(c => c.ShownName)))</dd>
+        @* Customers don't see who else a review is shared with *@
+        @if (User.IsInRole(Roles.Employee))
+        {
+            <dt>Shared with</dt><dd>@(Model.SharedWith.Count == 0 ? "Not shared" : string.Join(", ", Model.SharedWith.Select(c => c.ShownName)))</dd>
+        }
     </dl>
 
     @if (!string.IsNullOrEmpty(review.Description))

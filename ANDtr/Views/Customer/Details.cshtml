@@ -16,6 +16,11 @@
             <span>@review.Notices.Count @(review.Notices.Count == 1 ? "notice" : "notices")</span>
         </div>
     </div>
+    <div class="review-actions">
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Report" asp-route-id="@review.Id">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Report
+        </a>
+    </div>
 </div>
 
 @if (!string.IsNullOrEmpty(review.Description))

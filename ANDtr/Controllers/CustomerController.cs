@@ -53,6 +53,13 @@ public class CustomerController : Controller
         return model == null ? NotFound() : View(model);
     }
 
+    // GET /Customer/Report/5  ->  the shared review as a printable report (Views/Shared/Report.cshtml)
+    public async Task<IActionResult> Report(int id)
+    {
+        var model = await LoadSharedReview(id);
+        return model == null ? NotFound() : View(model);
+    }
+
     // Everything the shared review page shows. Returns null if the review doesn't exist
     // or isn't shared with this customer - the same answer either way, so ids can't be probed.
     private async Task<ReviewDetailsViewModel?> LoadSharedReview(int id)
