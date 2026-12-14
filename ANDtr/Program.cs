@@ -22,6 +22,9 @@ builder.Services
         options.User.RequireUniqueEmail = false;
         options.Password.RequiredLength = 8;
         options.Password.RequireNonAlphanumeric = false;   // relax the defaults a little
+        // 5 wrong passwords in a row locks the account for 5 minutes (slows down password guessing)
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     })
     .AddEntityFrameworkStores<DatabaseContext>()           // store users/roles in our database
     .AddDefaultTokenProviders();

@@ -8,3 +8,6 @@ riderModule.iml
 ANDtr/andtr.db
 ANDtr/andtr.db-shm
 ANDtr/andtr.db-wal
+
+# Rider/JetBrains settings - personal to each machine
+.idea/
