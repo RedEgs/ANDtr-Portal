@@ -1,0 +1,41 @@
+@model CommentThreadModel
+@* The comments on one notice in a review, then a box to add one.
+   The forms post to AddComment / DeleteComment on whichever controller drew the page
+   (ReviewController for employees, CustomerController for customers), so each side
+   checks its own permissions. *@
+<div class="comments">
+    @foreach (var c in Model.Link.Comments)
+    {
+        var isCustomer = Model.CustomerIds.Contains(c.AuthorId);
+        <div class="comment @(isCustomer ? "comment-customer" : "")">
+            <div class="comment-meta">
+                <strong>@c.Author?.ShownName</strong>
+                @if (isCustomer)
+                {
+                    <span class="badge text-bg-info">Customer</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">ANDtr</span>
+                }
+                <span>@c.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                @if (c.AuthorId == Model.CurrentUserId)
+                {
+                    <form class="d-inline" method="post" asp-action="DeleteComment" asp-route-id="@c.Id"
+                          onsubmit="return confirm('Delete this comment?');">
+                        <button class="btn btn-link btn-sm text-danger p-0 comment-delete" type="submit">Delete</button>
+                    </form>
+                }
+            </div>
+            <div class="comment-text">@c.Text</div>
+        </div>
+    }
+
+    <form class="comment-form" method="post" asp-action="AddComment">
+        <input type="hidden" name="reviewNoticeId" value="@Model.Link.Id" />
+        <textarea class="form-control form-control-sm" name="text" rows="2" required
+                  maxlength="@Comment.MaxLength" placeholder="Add a comment about this notice"
+                  aria-label="Comment on @Model.Link.Product?.DisplayTitle()"></textarea>
+        <button class="btn btn-outline-secondary btn-sm" type="submit">Comment</button>
+    </form>
+</div>
