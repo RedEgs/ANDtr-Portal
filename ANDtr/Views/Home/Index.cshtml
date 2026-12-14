@@ -7,9 +7,8 @@
     <div class="col-md-4 order-2 order-md-1 index-left">
         @if (User.Identity?.IsAuthenticated == true)
         {
-            @* Logged in (employees never see this page - they're sent to the viewer) *@
+            @* Logged in but with no role (employees and customers are redirected away in HomeController) *@
             <p class="index-signed-in">Logged in as <strong>@User.Identity.Name</strong></p>
-            @* TODO: link customers to their "shared with you" page once it exists *@
             <form method="post" asp-controller="Login" asp-action="Logout" class="index-logout-form">
                 <button type="submit" class="index-btn-signup">Log out</button>
             </form>
