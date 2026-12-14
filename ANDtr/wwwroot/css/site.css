@@ -216,3 +216,24 @@
 .auth-message + .auth-form { margin-top: 1rem; }
 .index-signed-in, .auth-message { font-family: var(--bs-body-font-family); }   /* theme makes <p> serif */
 .auth-message + .auth-form .auth-btn { width: auto; padding-left: 1.5rem; padding-right: 1.5rem; }   /* fit the longer label */
+
+/* ---------- My Reviews pages ---------- */
+.review-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin: 0.75rem 0 1rem;
+}
+.review-actions { display: flex; align-items: center; gap: 0.5rem; }
+.review-form { max-width: 640px; }
+.review-form .review-actions { margin-top: 1rem; }
+
+.review-card { padding-right: 0.9rem; }   /* no class badge on a review, so no room needed for one */
+.review-desc { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.review-desc-full { white-space: pre-line; }   /* keep the line breaks the employee typed */
+.review-desc-full, .text-muted { font-family: var(--bs-body-font-family); }   /* theme makes <p> serif */
+
+.notice-link { color: inherit; text-decoration: none; }
+.notice-link:hover .notice-title { text-decoration: underline; }
+.review-reason { font-size: 0.85rem; margin-top: 0.4rem; }

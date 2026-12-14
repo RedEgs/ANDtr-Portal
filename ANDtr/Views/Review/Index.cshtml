@@ -1,0 +1,33 @@
+@model List<RiskReview>
+@{
+    ViewData["Title"] = "My reviews";
+}
+
+<partial name="_EmployeeTabs" model="@("Reviews")" />
+<partial name="_StatusMessage" />
+
+<div class="review-head">
+    <h4 class="mb-0">My reviews</h4>
+    <a class="btn btn-outline-success btn-sm" asp-action="Create"><i class="bi bi-plus-lg" aria-hidden="true"></i> New review</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted mt-3">You haven't made any reviews yet. Create one, then add notices to it from the Search tab.</p>
+}
+
+@foreach (var r in Model)
+{
+    <a class="notice-card review-card" asp-action="Details" asp-route-id="@r.Id">
+        <div class="notice-title">@r.Title</div>
+        @if (!string.IsNullOrEmpty(r.Description))
+        {
+            <div class="review-desc">@r.Description</div>
+        }
+        <div class="notice-meta">
+            <span>@r.Notices.Count @(r.Notices.Count == 1 ? "notice" : "notices")</span>
+            <span>@(r.Shares.Count == 0 ? "Not shared" : $"Shared with {r.Shares.Count}")</span>
+            <span>Created @r.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+        </div>
+    </a>
+}

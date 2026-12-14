@@ -1,0 +1,10 @@
+@model ReviewForm
+@* The boxes shared by the New review and Edit review forms *@
+<div asp-validation-summary="All" class="text-danger small"></div>
+
+<label class="emp-label" asp-for="Title">Title</label>
+<input class="form-control" asp-for="Title" maxlength="120" placeholder="e.g. Infusion pumps - supplier review" />
+
+<label class="emp-label" asp-for="Description">Description <span class="text-muted">(optional)</span></label>
+<textarea class="form-control" asp-for="Description" rows="4" maxlength="1000"
+          placeholder="What is this review for? Which device, customer or question?"></textarea>

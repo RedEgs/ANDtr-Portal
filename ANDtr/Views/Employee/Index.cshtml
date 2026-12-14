@@ -41,12 +41,7 @@
 
     @* ---------- Middle: tabs, search box, results ---------- *@
     <section class="col-lg-7 emp-col emp-main">
-        <ul class="nav emp-tabs">
-            <li class="nav-item"><a class="nav-link active" aria-current="page" asp-action="Index">Search</a></li>
-            @* TODO: build these pages *@
-            <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">My Reviews</a></li>
-            <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Customers</a></li>
-        </ul>
+        <partial name="_EmployeeTabs" model="@("Search")" />
 
         @* form="filters" makes the box and button part of the form in the left column.
            The button also matters for Enter: browsers only submit on Enter if the form has a submit button. *@

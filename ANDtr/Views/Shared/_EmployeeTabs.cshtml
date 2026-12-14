@@ -1,0 +1,12 @@
+@model string
+@* The Search / My Reviews / Customers tabs at the top of every employee page.
+   The model is the name of the tab to highlight. *@
+@{
+    string Active(string tab) => Model == tab ? "active" : "";
+    string? Current(string tab) => Model == tab ? "page" : null;
+}
+<ul class="nav emp-tabs">
+    <li class="nav-item"><a class="nav-link @Active("Search")" aria-current="@Current("Search")" asp-controller="Employee" asp-action="Index">Search</a></li>
+    <li class="nav-item"><a class="nav-link @Active("Reviews")" aria-current="@Current("Reviews")" asp-controller="Review" asp-action="Index">My Reviews</a></li>
+    <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Customers</a></li>
+</ul>

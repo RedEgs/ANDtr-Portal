@@ -1,0 +1,58 @@
+@model RiskReview
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<partial name="_EmployeeTabs" model="@("Reviews")" />
+<partial name="_StatusMessage" />
+
+<a class="small" asp-action="Index">&larr; All reviews</a>
+
+<div class="review-head">
+    <div>
+        <h4 class="mb-1">@Model.Title</h4>
+        <div class="notice-meta">
+            <span>Created @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+            <span>@Model.Notices.Count @(Model.Notices.Count == 1 ? "notice" : "notices")</span>
+        </div>
+    </div>
+    <div class="review-actions">
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        @* confirm() so a misclick doesn't lose the review and all its comments *@
+        <form method="post" asp-action="Delete" asp-route-id="@Model.Id"
+              onsubmit="return confirm('Delete this review, its comments and who it is shared with?');">
+            <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+        </form>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Description))
+{
+    <p class="review-desc-full">@Model.Description</p>
+}
+
+<h5 class="mt-4">Notices</h5>
+@if (Model.Notices.Count == 0)
+{
+    <p class="text-muted">
+        No notices yet. Open a notice in the <a asp-controller="Employee" asp-action="Index">Search</a> tab
+        and choose "Add to review".
+    </p>
+}
+
+@foreach (var link in Model.Notices)
+{
+    var p = link.Product!;
+    <div class="notice-card review-notice">
+        <a class="notice-link" asp-controller="Employee" asp-action="Index" asp-route-selected="@p.Id">
+            <div class="notice-title">@p.DisplayTitle()</div>
+        </a>
+        <div class="notice-meta">
+            <span>@p.ProductCode</span>
+            <span>@p.FirmName</span>
+            <span>@p.PostedDateText()</span>
+        </div>
+        <span class="notice-class class-@p.RecallClass">@p.RecallClassText()</span>
+        <div class="review-reason">@p.ManufacturerRecallReason</div>
+    </div>
+}
