@@ -247,14 +247,11 @@ public class ReviewController : Controller
             return NotFound();
         }
 
-        text = text?.Trim();
-        if (string.IsNullOrEmpty(text))
+        text = text?.Trim() ?? "";
+        var problem = Comment.Problem(text);
+        if (problem != null)
         {
-            TempData["Error"] = "Write something before posting a comment.";
-        }
-        else if (text.Length > Comment.MaxLength)
-        {
-            TempData["Error"] = $"Comments can be up to {Comment.MaxLength} characters.";
+            TempData["Error"] = problem;
         }
         else
         {

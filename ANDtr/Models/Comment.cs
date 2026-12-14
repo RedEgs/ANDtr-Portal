@@ -15,4 +15,19 @@ public class Comment
 
     public string AuthorId { get; set; } = "";
     public AppUser? Author { get; set; }
+
+    // Checks a comment someone typed (already trimmed). Returns what's wrong with it, or null if it's fine.
+    // Shared by the employee and customer comment boxes so both follow the same rules.
+    public static string? Problem(string text)
+    {
+        if (text.Length == 0)
+        {
+            return "Write something before posting a comment.";
+        }
+        if (text.Length > MaxLength)
+        {
+            return $"Comments can be up to {MaxLength} characters.";
+        }
+        return null;
+    }
 }
