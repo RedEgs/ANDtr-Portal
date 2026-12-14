@@ -46,8 +46,15 @@ public class LoginController : Controller
 
         if (user != null)
         {
+            // lockoutOnFailure: wrong passwords are counted, and too many lock the account (see Program.cs)
             var result = await _signInManager.PasswordSignInAsync(
-                user, form.Password, isPersistent: false, lockoutOnFailure: false);
+                user, form.Password, isPersistent: false, lockoutOnFailure: true);
+
+            if (result.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "Too many failed attempts. Try again in 5 minutes.");
+                return View(form);
+            }
 
             if (result.Succeeded)
             {

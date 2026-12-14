@@ -1,0 +1,15 @@
+@model ReviewForm
+@{
+    ViewData["Title"] = "New review";
+}
+
+<partial name="_EmployeeTabs" model="@("Reviews")" />
+
+<form class="review-form" method="post" asp-action="Create">
+    <h4>New review</h4>
+    <partial name="_ReviewFields" model="Model" />
+    <div class="review-actions">
+        <button class="btn btn-outline-success btn-sm" type="submit">Create review</button>
+        <a class="btn btn-link btn-sm" asp-action="Index">Cancel</a>
+    </div>
+</form>

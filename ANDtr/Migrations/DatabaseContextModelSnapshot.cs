@@ -15,7 +15,7 @@ namespace ANDtr.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("ANDtr.Models.AppUser", b =>
                 {
@@ -84,21 +84,46 @@ namespace ANDtr.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("ANDtr.Models.Comment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AuthorId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ReviewNoticeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("ReviewNoticeId");
+
+                    b.ToTable("Comments");
+                });
+
             modelBuilder.Entity("ANDtr.Models.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("CenterClass")
-                        .IsRequired()
+                    b.Property<DateTime?>("ClassificationDate")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("CodeName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("FeiNum")
+                    b.Property<string>("FeiNumber")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -106,11 +131,22 @@ namespace ANDtr.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Name")
+                    b.Property<DateTime?>("InternetPostedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ManufacturerRecallReason")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("PostedInternetDate")
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProductCodeName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProductDescription")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -118,20 +154,15 @@ namespace ANDtr.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("RecallNum")
+                    b.Property<string>("RecallNumber")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("RecallReason")
+                    b.Property<string>("RegulationNumber")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("RegNum")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("TerminationDate")
-                        .IsRequired()
+                    b.Property<DateTime?>("TerminationDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("TradeName")
@@ -141,6 +172,87 @@ namespace ANDtr.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("ANDtr.Models.ReviewNotice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RiskReviewId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("RiskReviewId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("ReviewNotices");
+                });
+
+            modelBuilder.Entity("ANDtr.Models.ReviewShare", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CustomerId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RiskReviewId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("SharedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("RiskReviewId", "CustomerId")
+                        .IsUnique();
+
+                    b.ToTable("ReviewShares");
+                });
+
+            modelBuilder.Entity("ANDtr.Models.RiskReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedById")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.ToTable("RiskReviews");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -271,6 +383,74 @@ namespace ANDtr.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ANDtr.Models.Comment", b =>
+                {
+                    b.HasOne("ANDtr.Models.AppUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ANDtr.Models.ReviewNotice", "ReviewNotice")
+                        .WithMany("Comments")
+                        .HasForeignKey("ReviewNoticeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("ReviewNotice");
+                });
+
+            modelBuilder.Entity("ANDtr.Models.ReviewNotice", b =>
+                {
+                    b.HasOne("ANDtr.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ANDtr.Models.RiskReview", "RiskReview")
+                        .WithMany("Notices")
+                        .HasForeignKey("RiskReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("RiskReview");
+                });
+
+            modelBuilder.Entity("ANDtr.Models.ReviewShare", b =>
+                {
+                    b.HasOne("ANDtr.Models.AppUser", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ANDtr.Models.RiskReview", "RiskReview")
+                        .WithMany("Shares")
+                        .HasForeignKey("RiskReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("RiskReview");
+                });
+
+            modelBuilder.Entity("ANDtr.Models.RiskReview", b =>
+                {
+                    b.HasOne("ANDtr.Models.AppUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -320,6 +500,18 @@ namespace ANDtr.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ANDtr.Models.ReviewNotice", b =>
+                {
+                    b.Navigation("Comments");
+                });
+
+            modelBuilder.Entity("ANDtr.Models.RiskReview", b =>
+                {
+                    b.Navigation("Notices");
+
+                    b.Navigation("Shares");
                 });
 #pragma warning restore 612, 618
         }

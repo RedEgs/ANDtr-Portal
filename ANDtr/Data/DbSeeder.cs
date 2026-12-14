@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using ANDtr.Models;
 using ClosedXML.Excel;
@@ -22,18 +23,19 @@ public static class DbSeeder
         {
             db.Products.Add(new Product
             {
-                Name = Clean(row.Cell("A")),                 // PRODUCT CODE
-                CodeName = Clean(row.Cell("B")),             // Product Code Name
-                RegNum = Clean(row.Cell("C")),               // Regulation Number
-                RecallNum = Clean(row.Cell("D")),            // RECALL_NUMBER (column E, PRODUCT_DESCRIPTION, is not used)
-                TradeName = Clean(row.Cell("F")),            // TRADE_NAME (blank for some rows)
-                RecallClass = Clean(row.Cell("G")),          // RECALL_CLASS
-                CenterClass = Clean(row.Cell("H")),          // CENTER_CLASSIFICATION_DT
-                PostedInternetDate = Clean(row.Cell("I")),   // POSTED_INTERNET_DT
-                TerminationDate = Clean(row.Cell("J")),      // TERMINATION_DT
-                FeiNum = Clean(row.Cell("K")),               // FEI_NUMBER
-                FirmName = Clean(row.Cell("L")),             // FIRM_NAME
-                RecallReason = Clean(row.Cell("M")),         // MANUFACTURER_RECALL_REASON
+                ProductCode = Clean(row.Cell("A")),                // PRODUCT CODE
+                ProductCodeName = Clean(row.Cell("B")),            // Product Code Name
+                RegulationNumber = Clean(row.Cell("C")),           // Regulation Number
+                RecallNumber = Clean(row.Cell("D")),               // RECALL_NUMBER
+                ProductDescription = Clean(row.Cell("E")),         // PRODUCT_DESCRIPTION
+                TradeName = Clean(row.Cell("F")),                  // TRADE_NAME (blank for some rows)
+                RecallClass = Clean(row.Cell("G")),                // RECALL_CLASS
+                ClassificationDate = ReadDate(row.Cell("H")),      // CENTER_CLASSIFICATION_DT
+                InternetPostedDate = ReadDate(row.Cell("I")),      // POSTED_INTERNET_DT
+                TerminationDate = ReadDate(row.Cell("J")),         // TERMINATION_DT
+                FeiNumber = Clean(row.Cell("K")),                  // FEI_NUMBER
+                FirmName = Clean(row.Cell("L")),                   // FIRM_NAME
+                ManufacturerRecallReason = Clean(row.Cell("M")),   // MANUFACTURER_RECALL_REASON
             });
         }
 
@@ -44,5 +46,18 @@ public static class DbSeeder
     private static string Clean(IXLCell cell)
     {
         return Regex.Replace(cell.GetString(), @"\s+", " ").Trim();
+    }
+
+    // Most date cells are US-style text ("11/17/2016"), but a few are real Excel dates - handle both.
+    // Blank or unreadable cells become null rather than stopping the import.
+    private static DateTime? ReadDate(IXLCell cell)
+    {
+        if (cell.DataType == XLDataType.DateTime)
+        {
+            return cell.GetDateTime().Date;
+        }
+
+        return DateTime.TryParseExact(Clean(cell), "MM/dd/yyyy", CultureInfo.InvariantCulture,
+            DateTimeStyles.None, out var date) ? date : null;
     }
 }

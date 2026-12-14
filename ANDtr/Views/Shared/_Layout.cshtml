@@ -50,6 +50,7 @@
                                 @if (User.IsInRole(ANDtr.Models.Roles.Employee))
                                 {
                                     <li><a class="dropdown-item" asp-controller="Employee" asp-action="Index">Search notices</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Review" asp-action="Index">My reviews</a></li>
                                     <li><hr class="dropdown-divider" /></li>
                                 }
                                 <li>

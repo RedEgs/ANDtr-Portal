@@ -1,0 +1,87 @@
+@model ReviewDetailsViewModel
+@{
+    var review = Model.Review;
+    ViewData["Title"] = "Report - " + review.Title;
+    var notices = review.Notices.Select(n => n.Product!).ToList();
+    int CountClass(string c) => notices.Count(p => p.RecallClass == c);
+}
+
+@* Toolbar - hidden when printed (see .no-print in site.css) *@
+<div class="no-print report-toolbar">
+    <a class="small" asp-action="Details" asp-route-id="@review.Id">&larr; Back to review</a>
+    <button class="btn btn-outline-secondary btn-sm" type="button" onclick="window.print()">
+        <i class="bi bi-printer" aria-hidden="true"></i> Print / Save as PDF
+    </button>
+</div>
+
+<article class="report">
+    <header class="report-header">
+        <img src="~/images/logo.png" alt="ANDtr" class="report-logo" />
+        <div>
+            <div class="report-kicker">Risk review report</div>
+            <h2 class="mb-1">@review.Title</h2>
+        </div>
+    </header>
+
+    <dl class="report-facts">
+        <dt>Prepared by</dt><dd>@review.CreatedBy?.ShownName</dd>
+        <dt>Review created</dt><dd>@review.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</dd>
+        <dt>Report generated</dt><dd>@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</dd>
+        <dt>Shared with</dt><dd>@(Model.SharedWith.Count == 0 ? "Not shared" : string.Join(", ", Model.SharedWith.Select(c => c.ShownName)))</dd>
+    </dl>
+
+    @if (!string.IsNullOrEmpty(review.Description))
+    {
+        <p class="review-desc-full">@review.Description</p>
+    }
+
+    @* Summary: how many notices of each recall class (Class I is the most serious) *@
+    <h4>Summary</h4>
+    <table class="table table-sm report-summary">
+        <thead><tr><th>Notices</th><th>Class I</th><th>Class II</th><th>Class III</th></tr></thead>
+        <tbody><tr><td>@notices.Count</td><td>@CountClass("1")</td><td>@CountClass("2")</td><td>@CountClass("3")</td></tr></tbody>
+    </table>
+
+    <h4>Notices</h4>
+    @if (review.Notices.Count == 0)
+    {
+        <p class="text-muted">This review has no notices yet.</p>
+    }
+
+    @{ var number = 0; }
+    @foreach (var link in review.Notices)
+    {
+        var p = link.Product!;
+        number++;
+        <section class="report-notice">
+            <h5>@number. @p.DisplayTitle() <span class="notice-class-inline class-@p.RecallClass">@p.RecallClassText()</span></h5>
+            <dl class="report-details">
+                <dt>Product code</dt><dd>@p.ProductCode &middot; @p.ProductCodeName</dd>
+                <dt>Recall number</dt><dd>@p.RecallNumber</dd>
+                <dt>Firm</dt><dd>@p.FirmName</dd>
+                <dt>Posted</dt><dd>@p.PostedDateText()</dd>
+                <dt>Terminated</dt><dd>@(p.TerminationDate == null ? "Open" : ProductDisplay.DateText(p.TerminationDate))</dd>
+                <dt>Reason</dt><dd>@p.ManufacturerRecallReason</dd>
+                <dt>Products affected</dt><dd>@p.ProductDescription</dd>
+            </dl>
+
+            <div class="report-comments-title">Comments</div>
+            @if (link.Comments.Count == 0)
+            {
+                <p class="text-muted small">No comments.</p>
+            }
+            @foreach (var c in link.Comments)
+            {
+                var isCustomer = Model.CustomerIds.Contains(c.AuthorId);
+                <div class="comment @(isCustomer ? "comment-customer" : "")">
+                    <div class="comment-meta">
+                        <strong>@(c.Author?.ShownName)</strong>
+                        <span>@(isCustomer ? "Customer" : "ANDtr")</span>
+                        <span>@c.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                    <div class="comment-text">@c.Text</div>
+                </div>
+            }
+        </section>
+    }
+</article>

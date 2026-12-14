@@ -17,6 +17,9 @@ public class EmployeeSearchViewModel
     // The notice shown in the right-hand panel (null = nothing clicked yet)
     public Product? Selected { get; set; }
 
+    // The employee's reviews, for the "Add to review" box in the right-hand panel
+    public List<ReviewOption> MyReviews { get; set; } = new();
+
     // All product codes, for the suggestions under the Product Code box
     public List<string> ProductCodes { get; set; } = new();
 
@@ -41,3 +44,6 @@ public class EmployeeSearchViewModel
         return values;
     }
 }
+
+// One of the employee's reviews, and whether the selected notice is already in it
+public record ReviewOption(int Id, string Title, bool ContainsSelected);

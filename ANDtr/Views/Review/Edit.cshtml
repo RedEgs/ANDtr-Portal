@@ -1,0 +1,16 @@
+@model ReviewForm
+@{
+    ViewData["Title"] = "Edit review";
+    var id = (int)ViewData["ReviewId"]!;
+}
+
+<partial name="_EmployeeTabs" model="@("Reviews")" />
+
+<form class="review-form" method="post" asp-action="Edit" asp-route-id="@id">
+    <h4>Edit review</h4>
+    <partial name="_ReviewFields" model="Model" />
+    <div class="review-actions">
+        <button class="btn btn-outline-success btn-sm" type="submit">Save changes</button>
+        <a class="btn btn-link btn-sm" asp-action="Details" asp-route-id="@id">Cancel</a>
+    </div>
+</form>

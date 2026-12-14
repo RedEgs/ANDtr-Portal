@@ -1,0 +1,143 @@
+@model ReviewDetailsViewModel
+@{
+    var review = Model.Review;
+    ViewData["Title"] = review.Title;
+}
+
+<partial name="_EmployeeTabs" model="@("Reviews")" />
+<partial name="_StatusMessage" />
+
+<a class="small" asp-action="Index">&larr; All reviews</a>
+
+<div class="review-head">
+    <div>
+        <h4 class="mb-1">@review.Title</h4>
+        <div class="notice-meta">
+            <span>Created @review.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+            <span>@review.Notices.Count @(review.Notices.Count == 1 ? "notice" : "notices")</span>
+        </div>
+    </div>
+    <div class="review-actions">
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Report" asp-route-id="@review.Id">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Report
+        </a>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@review.Id">Edit</a>
+        @* confirm() so a misclick doesn't lose the review and all its comments *@
+        <form method="post" asp-action="Delete" asp-route-id="@review.Id"
+              onsubmit="return confirm('Delete this review, its comments and who it is shared with?');">
+            <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+        </form>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(review.Description))
+{
+    <p class="review-desc-full">@review.Description</p>
+}
+
+@* Who can see this review. Sharing gives a customer read access plus the ability to comment. *@
+<div class="review-share">
+    <h5>Shared with</h5>
+    @if (Model.SharedWith.Count == 0)
+    {
+        <p class="text-muted small mb-2">Only you can see this review.</p>
+    }
+    else
+    {
+        <ul class="share-list">
+            @foreach (var c in Model.SharedWith)
+            {
+                <li>
+                    <i class="bi bi-person" aria-hidden="true"></i> @c.ShownName
+                    <form class="d-inline" method="post" asp-action="Unshare" asp-route-id="@review.Id"
+                          onsubmit="return confirm('Stop sharing this review with this customer?');">
+                        <input type="hidden" name="customerId" value="@c.Id" />
+                        <button class="btn btn-link btn-sm text-danger p-0 ms-1" type="submit">Stop sharing</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Model.OtherCustomers.Count > 0)
+    {
+        <form class="share-form" method="post" asp-action="Share" asp-route-id="@review.Id">
+            <select class="form-select form-select-sm" name="customerId" aria-label="Customer to share with">
+                @foreach (var c in Model.OtherCustomers)
+                {
+                    <option value="@c.Id">@c.ShownName</option>
+                }
+            </select>
+            <button class="btn btn-outline-success btn-sm" type="submit">Share</button>
+        </form>
+    }
+    else if (Model.SharedWith.Count == 0)
+    {
+        <p class="text-muted small mb-0">No customer accounts yet - customers appear here once they sign up.</p>
+    }
+</div>
+
+<h5 class="mt-4">Notices</h5>
+@if (review.Notices.Count == 0)
+{
+    <p class="text-muted">
+        No notices yet. Open a notice in the <a asp-controller="Employee" asp-action="Index">Search</a> tab
+        and choose "Add to review".
+    </p>
+}
+
+@* One card per notice: its details, then the comment thread, then a box to add a comment *@
+@foreach (var link in review.Notices)
+{
+    var p = link.Product!;
+    <div class="notice-card review-notice" id="notice-@link.Id">
+        <a class="notice-link" asp-controller="Employee" asp-action="Index" asp-route-selected="@p.Id">
+            <div class="notice-title">@p.DisplayTitle()</div>
+        </a>
+        <div class="notice-meta">
+            <span>@p.ProductCode</span>
+            <span>@p.FirmName</span>
+            <span>@p.PostedDateText()</span>
+        </div>
+        <span class="notice-class class-@p.RecallClass">@p.RecallClassText()</span>
+        <div class="review-reason">@p.ManufacturerRecallReason</div>
+
+        <div class="comments">
+            @foreach (var c in link.Comments)
+            {
+                var isCustomer = Model.CustomerIds.Contains(c.AuthorId);
+                <div class="comment @(isCustomer ? "comment-customer" : "")">
+                    <div class="comment-meta">
+                        <strong>@(c.Author?.DisplayName ?? c.Author?.UserName)</strong>
+                        @if (isCustomer)
+                        {
+                            <span class="badge text-bg-info">Customer</span>
+                        }
+                        <span>@c.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                        @if (c.AuthorId == Model.CurrentUserId)
+                        {
+                            <form class="d-inline" method="post" asp-action="DeleteComment" asp-route-id="@c.Id"
+                                  onsubmit="return confirm('Delete this comment?');">
+                                <button class="btn btn-link btn-sm text-danger p-0 comment-delete" type="submit">Delete</button>
+                            </form>
+                        }
+                    </div>
+                    <div class="comment-text">@c.Text</div>
+                </div>
+            }
+
+            <form class="comment-form" method="post" asp-action="AddComment">
+                <input type="hidden" name="reviewNoticeId" value="@link.Id" />
+                <textarea class="form-control form-control-sm" name="text" rows="2" required
+                          maxlength="@Comment.MaxLength" placeholder="Add a comment about this notice"
+                          aria-label="Comment on @p.DisplayTitle()"></textarea>
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Comment</button>
+            </form>
+        </div>
+
+        <form class="review-remove" method="post" asp-action="RemoveNotice" asp-route-id="@link.Id"
+              onsubmit="return confirm('Remove this notice and its comments from the review?');">
+            <button class="btn btn-link btn-sm text-danger p-0" type="submit">Remove from review</button>
+        </form>
+    </div>
+}
