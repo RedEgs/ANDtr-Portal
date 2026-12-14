@@ -18,6 +18,9 @@
         </div>
     </div>
     <div class="review-actions">
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Report" asp-route-id="@review.Id">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Report
+        </a>
         <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@review.Id">Edit</a>
         @* confirm() so a misclick doesn't lose the review and all its comments *@
         <form method="post" asp-action="Delete" asp-route-id="@review.Id"

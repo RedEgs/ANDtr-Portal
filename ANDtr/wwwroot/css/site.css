@@ -259,3 +259,26 @@
 .share-list { list-style: none; padding: 0; margin: 0 0 0.5rem; font-size: 0.9rem; }
 .share-form { display: flex; gap: 0.5rem; max-width: 420px; }
 .review-share h5 { font-size: 1rem; }
+
+/* ---------- Printable review report ---------- */
+.report-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.report { max-width: 900px; }
+.report-header { display: flex; align-items: center; gap: 1rem; border-bottom: 2px solid var(--bs-body-color); padding-bottom: 0.75rem; margin-bottom: 1rem; }
+.report-logo { height: 3rem; width: auto; }
+.report-kicker { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--bs-secondary-color); }
+.report-facts, .report-details { display: grid; grid-template-columns: 10rem 1fr; gap: 0.2rem 1rem; font-size: 0.9rem; }
+.report-facts dt, .report-details dt { font-weight: normal; color: var(--bs-secondary-color); }
+.report-facts dd, .report-details dd { margin: 0; }
+.report h4 { margin-top: 1.5rem; }
+.report-summary { max-width: 420px; }
+.report-notice { border-top: 1px solid var(--bs-border-color); padding-top: 0.75rem; margin-top: 1rem; }
+.report-notice h5 { font-size: 1.05rem; }
+.report-comments-title { font-size: 0.85rem; color: var(--bs-secondary-color); margin: 0.75rem 0 0.25rem; }
+.notice-class-inline { font-size: 0.7rem; padding: 0.1rem 0.45rem; border-radius: 6px; vertical-align: middle; }
+
+@media print {
+    body > header, .no-print { display: none !important; }   /* no navbar or buttons on paper (not the report's own header) */
+    main.container { max-width: none; padding: 0 !important; }
+    .report-notice { break-inside: avoid; }           /* don't split a notice across two pages */
+    .comment-customer, [class^="class-"], .notice-class-inline { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

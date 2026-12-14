@@ -45,8 +45,24 @@ public class ReviewController : Controller
     // GET /Review/Details/5  ->  one review with its notices and their comments
     public async Task<IActionResult> Details(int id)
     {
+        var model = await LoadFullReview(id);
+        return model == null ? NotFound() : View(model);
+    }
+
+    // GET /Review/Report/5  ->  the same review laid out as a printable report (Print / Save as PDF)
+    public async Task<IActionResult> Report(int id)
+    {
+        var model = await LoadFullReview(id);
+        return model == null ? NotFound() : View(model);
+    }
+
+    // Everything the review page and the report show: notices, comments and who it's shared with.
+    // Returns null if the review doesn't exist or belongs to another employee - same answer either way.
+    private async Task<ReviewDetailsViewModel?> LoadFullReview(int id)
+    {
         var review = await _db.RiskReviews.AsNoTracking()
             .Where(r => r.Id == id && r.CreatedById == CurrentUserId)
+            .Include(r => r.CreatedBy)
             .Include(r => r.Notices.OrderByDescending(n => n.AddedAt)).ThenInclude(n => n.Product)
             .Include(r => r.Notices).ThenInclude(n => n.Comments.OrderBy(c => c.CreatedAt)).ThenInclude(c => c.Author)
             .Include(r => r.Shares).ThenInclude(s => s.Customer)
@@ -55,19 +71,19 @@ public class ReviewController : Controller
 
         if (review == null)
         {
-            return NotFound();   // doesn't exist, or belongs to another employee - same answer either way
+            return null;
         }
 
         var customers = await _userManager.GetUsersInRoleAsync(Roles.Customer);
         var sharedWith = review.Shares.Select(s => s.Customer!).OrderBy(c => c.ShownName).ToList();
-        return View(new ReviewDetailsViewModel
+        return new ReviewDetailsViewModel
         {
             Review = review,
             CustomerIds = customers.Select(c => c.Id).ToHashSet(),
             SharedWith = sharedWith,
             OtherCustomers = customers.Where(c => sharedWith.All(s => s.Id != c.Id)).OrderBy(c => c.ShownName).ToList(),
             CurrentUserId = CurrentUserId,
-        });
+        };
     }
 
     // GET /Review/Create
